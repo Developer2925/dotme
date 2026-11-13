@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LiquidNavbar, type LiquidNavItem } from "@/components/ui/liquid-glass-navbar";
 import { GlassFilter } from "./glass-filter";
 import type { Locale } from "@/i18n/config";
@@ -68,7 +68,6 @@ function LocaleSwitch({ locale, toggles }: { locale: Locale; toggles: Dictionary
   const pathname = usePathname();
   const router = useRouter();
   const [shown, setShown] = useState(locale); // moves the thumb at once; the route follows
-  const [pending, start] = useTransition(); // true until the other language has rendered
   useEffect(() => setShown(locale), [locale]);
   const other: Locale = locale === "en" ? "ja" : "en";
   const href = pathname.replace(/^\/(en|ja)(?=\/|$)/, `/${other}`);
@@ -78,12 +77,10 @@ function LocaleSwitch({ locale, toggles }: { locale: Locale; toggles: Dictionary
       type="button"
       role="switch"
       aria-checked={shown === "ja"}
-      aria-busy={pending}
-      disabled={pending}
       aria-label={`${toggles.language}: ${toggles.languageLabel}`}
       onClick={() => {
         setShown(other);
-        start(() => router.push(href));
+        router.push(href);
       }}
       className="relative grid h-9 grid-cols-2 items-center rounded-full bg-foreground/10 p-0.5 text-xs font-medium transition-transform duration-150 ease-out active:scale-[0.97]"
     >
@@ -92,8 +89,8 @@ function LocaleSwitch({ locale, toggles }: { locale: Locale; toggles: Dictionary
         className="absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
         style={{ transform: shown === "ja" ? "translateX(100%)" : "none" }}
       />
-      <span className={`${label(shown === "en")} grid place-items-center`}>{pending && shown === "en" ? <Spinner /> : "EN"}</span>
-      <span className={`${label(shown === "ja")} grid place-items-center`}>{pending && shown === "ja" ? <Spinner /> : "JP"}</span>
+      <span className={label(shown === "en")}>EN</span>
+      <span className={label(shown === "ja")}>JP</span>
     </button>
   );
 }
@@ -103,11 +100,10 @@ function LanguagePill({ locale, toggles }: { locale: Locale; toggles: Dictionary
   const pathname = usePathname();
   const router = useRouter();
   const [shown, setShown] = useState<Locale>(locale); // the drop moves at once; the route follows
-  const [pending, start] = useTransition();
   useEffect(() => setShown(locale), [locale]);
   const items: LiquidNavItem[] = [
-    { label: "EN", fx: "none", icon: pending && shown === "en" ? <Spinner /> : undefined },
-    { label: "JP", fx: "none", icon: pending && shown === "ja" ? <Spinner /> : undefined },
+    { label: "EN", fx: "none" },
+    { label: "JP", fx: "none" },
   ];
   return (
     <LiquidNavbar
@@ -119,18 +115,9 @@ function LanguagePill({ locale, toggles }: { locale: Locale; toggles: Dictionary
       onChange={(i) => {
         const next: Locale = i === 0 ? "en" : "ja";
         setShown(next);
-        start(() => router.push(pathname.replace(/^\/(en|ja)(?=\/|$)/, `/${next}`)));
+        router.push(pathname.replace(/^\/(en|ja)(?=\/|$)/, `/${next}`));
       }}
     />
-  );
-}
-
-/** Shown on the chosen language while the other-language page loads. */
-function Spinner() {
-  return (
-    <svg viewBox="0 0 24 24" width="14" height="14" className="animate-spin motion-reduce:animate-none" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-      <path d="M12 3a9 9 0 1 0 9 9" />
-    </svg>
   );
 }
 
