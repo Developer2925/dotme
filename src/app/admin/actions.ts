@@ -6,6 +6,9 @@ import { requireAdmin } from "@/lib/admin/require-admin";
 import { CONTENT_TAG } from "@/lib/content/get-content";
 import { getContentStore } from "@/lib/content/runtime";
 import { draftContent, publishableContent } from "@/lib/content/schema";
+import { imageIdsIn, orphanIds } from "@/lib/images/refs";
+import { getImagesDb } from "@/lib/images/runtime";
+import { deleteImages, existingImageIds, listImages } from "@/lib/images/store";
 
 const MAX_BYTES = 512_000;
 export type Issue = { path: string; message: string };
@@ -38,6 +41,9 @@ export async function publish(note: unknown): Promise<ActionResult> {
   if (!draft) return { ok: false, error: "Nothing to publish" };
   const parsed = publishableContent.safeParse(draft.data);
   if (!parsed.success) return { ok: false, error: "Fix these before publishing", issues: issuesOf(parsed.error) };
+  const missing = await missingImages([...imageIdsIn(parsed.data)]);
+  if (missing.length)
+    return { ok: false, error: "Some images are missing. Upload them again.", issues: missing.map((m) => ({ path: "projects", message: `image ${m}` })) };
   await s.publish(admin.provider, n);
   revalidateTag(CONTENT_TAG);
   return { ok: true, data: null };
@@ -56,4 +62,32 @@ export async function rollback(id: unknown): Promise<ActionResult> {
   await s.publish(admin.provider, builtin ? "Restore built-in content" : `Rollback to ${id.slice(0, 8)}`);
   revalidateTag(CONTENT_TAG);
   return { ok: true, data: null };
+}
+
+/** Referenced ids that are not in image storage (deleted, or storage unavailable). */
+async function missingImages(ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const db = getImagesDb();
+  const found = db ? await existingImageIds(await db, ids) : new Set<string>();
+  return ids.filter((i) => !found.has(i));
+}
+
+const GRACE_MS = 24 * 60 * 60 * 1000;
+
+/** Deletes images referenced by neither the draft nor any kept version, uploaded more than 24 h ago. */
+export async function cleanupImages(): Promise<ActionResult<{ deleted: number }>> {
+  await requireAdmin();
+  const db = getImagesDb();
+  if (!db) return { ok: false, error: "MongoDB is not configured" };
+  const s = await store();
+  const draft = await s.getDraft();
+  const versions = await Promise.all((await s.versions()).map((v) => s.version(v.id)));
+  const referenced = new Set<string>();
+  for (const c of [draft?.data, ...versions]) {
+    const parsed = c ? draftContent.safeParse(c) : null;
+    if (parsed?.success) for (const id of imageIdsIn(parsed.data)) referenced.add(id);
+  }
+  const orphans = orphanIds(await listImages(await db), referenced, new Date(), GRACE_MS);
+  if (orphans.length) await deleteImages(await db, orphans);
+  return { ok: true, data: { deleted: orphans.length } };
 }

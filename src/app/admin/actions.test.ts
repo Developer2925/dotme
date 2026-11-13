@@ -16,6 +16,7 @@ describe("admin actions without a session", () => {
     await expect(a.saveDraft({}, 0)).rejects.toThrow("forbidden");
     await expect(a.publish("")).rejects.toThrow("forbidden");
     await expect(a.rollback("x")).rejects.toThrow("forbidden");
+    await expect(a.cleanupImages()).rejects.toThrow("forbidden");
     for (const fn of Object.values(store)) expect(fn).not.toHaveBeenCalled();
   });
 });

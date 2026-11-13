@@ -1,5 +1,6 @@
 import { requireAdminPage } from "@/lib/admin/require-admin";
 import { getContentStore } from "@/lib/content/runtime";
+import { CleanupButton } from "./cleanup-button";
 import { RollbackButton } from "./rollback-button";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ export default async function Versions() {
           </li>
         )}
       </ol>
+      <CleanupButton />
     </div>
   );
 }
