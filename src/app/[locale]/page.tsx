@@ -96,7 +96,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <StackSection id="contact" label={s.contact}>
         <Contact t={t.contact} title={s.contact} locale={locale} email={c.contact.email} socials={resolveSocials(c)} details={details("contact")} />
       </StackSection>
-      <ChapterScrubber labels={t.nav} title={t.chapters} />
+      <ChapterScrubber labels={t.nav} t={t.chapters} />
       <Pet t={t.pet} nav={t.nav} />
     </div>
   );

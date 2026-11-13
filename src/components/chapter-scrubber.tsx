@@ -1,102 +1,129 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { chapterOffsets, evenTicks, pointerFraction, railToScroll } from "./chapter-math";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { useEffect, useState } from "react";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { chapterOffsets, evenTicks, falloff } from "./chapter-math";
 import { useActiveSection } from "./navbar/use-active-section";
 import { SECTIONS, type SectionId } from "./section-ids";
-import { scrollInstant } from "./smooth-scroll";
 
-type Props = { labels: Record<SectionId, string>; title: string };
+type Props = { labels: Record<SectionId, string>; t: Dictionary["chapters"] };
 
-const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+const PER = 4; // lines per chapter; the first one marks the chapter start
+const GAP = 14; // px between lines
+const RADIUS = 4.5; // lines affected around the pointer
+const BASE = 14; // px, resting line length
+const EXTRA = 30; // px added at the pointer
+const SPRING = { stiffness: 420, damping: 38, mass: 0.6 };
+
+const sectionOf = (line: number) => Math.min(SECTIONS.length - 1, Math.max(0, Math.round(line / PER)));
 
 /**
- * Chapter rail on the right edge. Ticks are evenly spaced and each gap covers one section, so the fill moves
- * through a long section (the pinned carousel) as steadily as through a short one.
- * Click a tick to jump (the #link gets the view transition); drag the rail to scrub.
+ * Dock-style chapter scrubber: lines near the pointer grow and darken, a card names the chapter.
+ * Hover and keyboard focus write the same pointer value, so the two never fight.
  */
-export function ChapterScrubber({ labels, title }: Props) {
+export function ChapterScrubber({ labels, t }: Props) {
+  const reduce = useReducedMotion();
   const active = useActiveSection(SECTIONS);
-  const { scrollY } = useScroll();
-  const rail = useRef<HTMLDivElement>(null);
-  const ticks = evenTicks(SECTIONS.length);
-  const [offsets, setOffsets] = useState(() => ticks.map((t) => t * 1000)); // replaced after the first measure
-  const [dragging, setDragging] = useState(false);
-  const fill = useTransform(scrollY, offsets, ticks); // piecewise: section progress → rail progress
+  const pointer = useMotionValue(0); // in line units
+  const shown = useMotionValue(0); // 0 resting, 1 magnified
+  const p = useSpring(pointer, reduce ? { duration: 0 } : SPRING);
+  const k = useSpring(shown, reduce ? { duration: 0 } : SPRING);
+  const [card, setCard] = useState<number | null>(null); // section index under the pointer
 
-  // section offsets change with fonts, images and resizes
+  // scroll position in line units (piecewise: each chapter's lines span that section) to mark lines already passed
+  const { scrollY } = useScroll();
+  const [offsets, setOffsets] = useState(() => evenTicks(SECTIONS.length).map((x) => x * 1000));
+  const progress = useTransform(scrollY, offsets, SECTIONS.map((_, i) => i * PER));
   useEffect(() => {
     const measure = () =>
-      setOffsets(chapterOffsets(SECTIONS.map((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? 0) + window.scrollY), maxScroll()));
+      setOffsets(
+        chapterOffsets(
+          SECTIONS.map((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? 0) + window.scrollY),
+          document.documentElement.scrollHeight - innerHeight,
+        ),
+      );
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(document.body);
     return () => ro.disconnect();
   }, []);
 
-  const scrub = (clientY: number) => {
-    const r = rail.current?.getBoundingClientRect();
-    if (r) scrollInstant(railToScroll(pointerFraction(clientY, r.top, r.height), offsets));
+  const point = (line: number) => {
+    pointer.set(line);
+    shown.set(1);
+    setCard(sectionOf(line));
+  };
+  const release = () => {
+    shown.set(0);
+    setCard(null);
   };
 
+  const cardY = useTransform(p, (v) => v * GAP + GAP / 2);
+
   return (
-    <nav aria-label={title} className="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 md:block">
-      <div
-        ref={rail}
-        data-cursor="Drag"
-        onPointerDown={(e) => {
-          if (e.button !== 0 || (e.target as Element).closest("a")) return; // ticks are links: let them click
-          e.currentTarget.setPointerCapture(e.pointerId);
-          setDragging(true);
-          scrub(e.clientY);
-        }}
-        onPointerMove={(e) => dragging && scrub(e.clientY)}
-        onPointerUp={() => setDragging(false)}
-        onPointerCancel={() => setDragging(false)}
-        className="group/rail relative h-[44vh] w-8 cursor-ns-resize touch-none select-none"
+    <nav aria-label={t.title} className="fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 md:block">
+      <ol
+        onPointerMove={(e) => point((e.clientY - e.currentTarget.getBoundingClientRect().top) / GAP - 0.5)}
+        onPointerLeave={release}
+        className="relative w-12"
       >
-        <div aria-hidden className="absolute inset-y-0 right-[15px] w-0.5 rounded-full bg-foreground/15" />
-        <motion.div
-          aria-hidden
-          style={{ scaleY: fill }}
-          className="absolute inset-y-0 right-[15px] w-0.5 origin-top rounded-full bg-coral"
-        />
-        <ol>
-          {SECTIONS.map((id, i) => {
-            const on = id === active;
-            const passed = i < SECTIONS.indexOf(active);
-            return (
-              <li key={id} className="absolute right-0 -translate-y-1/2" style={{ top: `${ticks[i] * 100}%` }}>
-                <a
-                  href={`#${id}`}
-                  aria-current={on ? "location" : undefined}
-                  className="group flex h-6 items-center justify-end gap-3 rounded-full pl-2 outline-none"
-                >
-                  {/* label: always for the current chapter on wide screens, otherwise on hover/focus/drag */}
-                  <span
-                    className={`whitespace-nowrap rounded-full bg-background/80 px-2 py-0.5 font-mono text-[11px] uppercase tracking-widest backdrop-blur transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none ${
-                      on ? "text-coral" : "text-muted-foreground"
-                    } ${
-                      on && !dragging
-                        ? "opacity-0 lg:opacity-100"
-                        : "pointer-events-none translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 group-hover/rail:opacity-60"
-                    } ${dragging && on ? "!opacity-100" : ""}`}
-                  >
-                    {labels[id]}
-                  </span>
-                  <span
-                    aria-hidden
-                    className={`mr-[9px] block size-3.5 rounded-full border-2 transition-[background-color,border-color,scale] duration-200 group-hover:scale-110 group-focus-visible:ring-2 group-focus-visible:ring-coral ${
-                      on ? "border-coral bg-coral" : passed ? "border-coral bg-background" : "border-foreground/30 bg-background"
-                    }`}
-                  />
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+        {SECTIONS.map((id, si) => (
+          <li key={id}>
+            {/* one link per chapter covers its lines: click anywhere in the block to jump (view transition) */}
+            <a
+              href={`#${id}`}
+              aria-current={id === active ? "location" : undefined}
+              aria-label={`${String(si + 1).padStart(2, "0")} ${labels[id]}: ${t[id]}`}
+              onFocus={() => point(si * PER)}
+              onBlur={release}
+              className="block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-coral"
+            >
+              {Array.from({ length: PER }, (_, j) => (
+                <Line key={j} i={si * PER + j} major={j === 0} current={id === active && j === 0} p={p} k={k} progress={progress} />
+              ))}
+            </a>
+          </li>
+        ))}
+      </ol>
+
+      <AnimatePresence>
+        {card !== null && (
+          <motion.div
+            aria-hidden
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+            style={{ y: cardY }}
+            className="pointer-events-none absolute right-16 top-0 w-64 origin-right -translate-y-1/2 rounded-2xl border bg-card p-4 shadow-xl"
+          >
+            <p className="font-mono text-xs tabular-nums text-muted-foreground">
+              {String(card + 1).padStart(2, "0")} / {String(SECTIONS.length).padStart(2, "0")}
+            </p>
+            <p className="mt-1 truncate font-semibold">{labels[SECTIONS[card]]}</p>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t[SECTIONS[card]]}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
+  );
+}
+
+type LineProps = { i: number; major: boolean; current: boolean; p: MotionValue<number>; k: MotionValue<number>; progress: MotionValue<number> };
+
+function Line({ i, major, current, p, k, progress }: LineProps) {
+  const near = useTransform([p, k], ([pv, kv]: number[]) => kv * falloff(i - pv, RADIUS));
+  const width = useTransform(near, (n) => (major ? BASE + 4 : BASE) + EXTRA * n);
+  // passed lines read stronger; the pointer darkens lines further
+  const opacity = useTransform([near, progress], ([n, pr]: number[]) => Math.min(1, (i <= pr ? 0.55 : 0.22) + (major ? 0.1 : 0) + 0.55 * n));
+  return (
+    <div className="flex items-center justify-end" style={{ height: GAP }}>
+      <motion.span
+        aria-hidden
+        style={{ width, opacity }}
+        className={`block h-[2px] rounded-full ${current ? "bg-coral" : "bg-foreground"}`}
+      />
+    </div>
   );
 }
