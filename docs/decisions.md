@@ -6,7 +6,7 @@
 
 **Dependency fixes**
 - `next@15.5.29` bundles `postcss@8.4.31` (GHSA-qx2v-qp2m-jg93 and related, High). Overridden to `^8.5.32` in `package.json` `overrides`. `npm audit --omit=dev`: 0.
-- `minimatch` (dev-only, via typescript-eslint, GHSA-g3hv-75wg-m249, moderate) fixed with `npm audit fix`.
+- `minimatch` (dev-only, via typescript-eslint, GHSA-g3hv-75wg-m249, moderate): `npm audit fix` downgraded typescript-eslint to v6 and broke ESLint 9, so reverted; instead overrode the nested `minimatch` to `^11.0.1`. Lint, tests, build green; `npm audit`: 0.
 
 **Security audit (inline, phase 1 diff).** Ran inline per user CLAUDE.md (no hunter/verifier agents; skill validators not run).
 - Surfaces: locale middleware redirect, `Accept-Language` parsing, layout, navbar (client-only, no data), `next.config.ts` headers, dependencies, tracked files.
