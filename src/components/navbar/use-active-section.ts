@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
  * Last section marker above the viewport's middle. Markers are used (not sections) because
  * stacked sections stay stuck in view after they are covered.
  */
-export function useActiveSection(ids: readonly string[]) {
-  const [active, setActive] = useState(ids[0]);
+export function useActiveSection<T extends string>(ids: readonly T[]): T {
+  const [active, setActive] = useState<T>(ids[0]);
 
   useEffect(() => {
     let frame = 0;

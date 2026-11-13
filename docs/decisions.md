@@ -57,3 +57,17 @@
 
 **Security audit (inline, phase 4 diff).** No new dependencies; `npm audit`: 0. Navigation targets come only from typed content and locale constants; `shouldTransition` rejects cross-origin URLs before `router.push`. Slugs are validated by `generateStaticParams` + `dynamicParams = false` (unknown slug → 404, checked). No HTML sinks. Confirmed findings: none. Not covered: reduced-motion path (code-reviewed only); View Transitions verified in Chrome only (Safari/Firefox fall back to instant navigation).
 - Dev-server note: running `next build` while `next dev` is up corrupts `.next`; stop dev first.
+
+## 2026-11-13 — Phase 5 (scroll pet)
+
+**Decisions**
+- Sprites normalised onto one 400×400 transparent canvas, feet bottom-centred, at one scale, as WebP (7 files, 116 KB total). `pet-point` arrived ~2.6× too large and is scaled to the height of `pet-sit`; without this the pet would jump in size when it points. Sources live in `design-src/pet/` (not shipped); regenerate with `python3 scripts/normalize-pet.py`.
+- Behaviour is pure logic in `pet-state.ts` (tested): happy > walking > pointing > sleeping (20 s) > sitting (600 ms) > idle. Walk frames alternate every 150 ms while scrolling; facing flips with scroll direction.
+- Position is a CSS variable `--p` fed by a spring on `scrollYProgress`, moved with a transform-only `translate` calc, so the pet lags the scroll slightly. The tip bubble and its tail are positioned from the same variables, clamped inside the viewport (checked at 375 px, p = 0 / 0.5 / 1).
+- One tip per section per visit, after 1.2 s in the section, 7 s on screen. Closing a tip silences the rest of the visit; "Hide pet" removes the pet for the visit. Copy is limited to true statements (e.g. skills tip relies on the evidence test).
+- The pet is a link to the next section (Lenis smooths the anchor); at Contact it points back to the top. It is `pointer-events: none` in the Projects section, where the pinned carousel has its own controls along the bottom edge.
+- Reduced motion: the pet is not rendered. Home page only (not on case-study pages).
+- `window.dispatchEvent(new Event("pet:happy"))` makes it cheer for 3 s and counts as activity; the contact form (phase 6) will fire it on success.
+- Owner decision recorded for phase 8: tracked GitHub repos are limited to the personal account `Developer2925`; no other accounts or orgs.
+
+**Security audit (inline, phase 5 diff).** No new dependencies; `npm audit`: 0. No user input reaches the component: sprite paths and tip keys are constants/typed, CSS custom properties are static strings, no HTML sinks. `pet:happy` is a same-origin DOM event with no privilege. Confirmed findings: none. Not covered: reduced-motion path (code-reviewed only), Safari/Firefox rendering of `translate:` and `clamp()` calc (supported in current versions, not run).

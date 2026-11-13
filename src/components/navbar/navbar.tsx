@@ -7,10 +7,10 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { SECTIONS } from "../section-ids";
 import { initialNavState, nextNavState } from "./scroll-state";
 import { useActiveSection } from "./use-active-section";
 
-const SECTIONS = ["home", "about", "projects", "skills", "experience", "education", "contact"] as const;
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const PILL_SPRING = { type: "spring", duration: 0.4, bounce: 0.15 } as const;
 
