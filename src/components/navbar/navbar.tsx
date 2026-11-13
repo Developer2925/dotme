@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { LiquidNavbar } from "@/components/ui/liquid-glass-navbar";
 import { GlassFilter } from "./glass-filter";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -13,7 +14,6 @@ import { initialNavState, nextNavState } from "./scroll-state";
 import { useActiveSection } from "./use-active-section";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const PILL_SPRING = { type: "spring", duration: 0.4, bounce: 0.15 } as const;
 
 type Props = { locale: Locale; t: Dictionary["nav"]; toggles: Dictionary["toggles"] };
 
@@ -23,60 +23,36 @@ export function Navbar({ locale, t, toggles }: Props) {
   const [nav, setNav] = useState(initialNavState);
   const [open, setOpen] = useState(false);
   const { scrollY } = useScroll();
-  const navRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
   const onHome = usePathname() === `/${locale}`;
   const active = onHome ? scrolled : ""; // no section is "current" on case-study pages
   const hrefFor = (id: string) => (onHome ? `#${id}` : `/${locale}#${id}`);
+  const { resolvedTheme } = useTheme();
+  const items = SECTIONS.map((id) => ({ label: t[id], href: hrefFor(id), fx: "none" as const }));
+  const activeIndex = (SECTIONS as readonly string[]).indexOf(active); // -1 on case-study pages: no drop
 
   useMotionValueEvent(scrollY, "change", (y) => setNav((prev) => nextNavState(prev, y)));
 
-  const hidden = nav.hidden && !open;
-  const transform = reduce
-    ? "none"
-    : `translateY(${hidden ? "-150%" : "0%"}) scale(${nav.compact ? 0.94 : 1})`;
+  // the bar stays fixed in view; it only shrinks slightly once the page is scrolled
+  const transform = reduce ? "none" : `scale(${nav.compact ? 0.94 : 1})`;
 
   return (
     <motion.header
       // .site-nav becomes its own view-transition layer only while a transition runs (globals.css), so the glass can see the page
-      className="site-nav fixed inset-x-0 top-4 z-50 flex justify-center px-4"
+      className="site-nav fixed inset-x-0 top-4 z-50 flex items-center justify-center gap-2 px-4"
       initial={false}
       animate={{ transform }}
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
+      <div className="hidden md:block">
+        <LiquidNavbar items={items} active={activeIndex} tone={resolvedTheme === "light" ? "light" : "dark"} label={t.primary} />
+      </div>
       <GlassFilter target={navRef} id="lg-nav" />
-      <nav
-        ref={navRef}
-        aria-label={t.primary}
-        className="liquid-glass relative flex items-center gap-1 rounded-full p-1.5"
-      >
-        <ul className="hidden items-center md:flex">
-          {SECTIONS.map((id) => (
-            <li key={id} className="relative">
-              {active === id && (
-                <motion.span
-                  layoutId={reduce ? undefined : "nav-pill"}
-                  transition={PILL_SPRING}
-                  className="absolute inset-0 rounded-full bg-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]"
-                />
-              )}
-              <a
-                href={hrefFor(id)}
-                aria-current={active === id ? "location" : undefined}
-                className={`relative z-10 block rounded-full px-4 py-2 text-sm transition-colors duration-200 ${
-                  active === id ? "text-background" : "text-foreground/70 hover-fine:text-foreground"
-                }`}
-              >
-                {t[id]}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <span className="mx-1 hidden h-5 w-px bg-border md:block" aria-hidden />
+      <div ref={navRef} className="liquid-glass relative flex items-center gap-1 rounded-full p-1.5">
         <LocaleSwitch locale={locale} toggles={toggles} />
         <ThemeToggle label={toggles.theme} />
         <MobileMenu open={open} setOpen={setOpen} active={active} t={t} reduce={!!reduce} hrefFor={hrefFor} />
-      </nav>
+      </div>
     </motion.header>
   );
 }
@@ -151,7 +127,7 @@ function MobileMenu({ open, setOpen, active, t, reduce, hrefFor }: MenuProps) {
   }, [open, setOpen]);
 
   return (
-    <div className="md:hidden">
+    <nav aria-label={t.primary} className="md:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -196,6 +172,6 @@ function MobileMenu({ open, setOpen, active, t, reduce, hrefFor }: MenuProps) {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </nav>
   );
 }
