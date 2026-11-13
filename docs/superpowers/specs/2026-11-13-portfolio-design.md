@@ -57,7 +57,19 @@ Vitest: pose picker maths, EN/JA dictionary key parity, contact validation, rout
 5. Pet.
 6. Contact API + Mongo.
 7. Performance + final audit.
+8. Portfolio manager (admin) — requested 2026-11-13, build after phase 7 (see below).
 
 ## Open inputs
 
 Experience facts; Developer2925 personal repos to include; screenshots (kyoten-map, smiletypeA, mcp-builder); Figma URL for sakura-kai-new-erp; sakura-ims_v2 visuals; MongoDB URI (in `.env.local`); hosting (Vercel recommended).
+
+## Phase 8 — portfolio manager (requested, not started)
+
+Owner wants an admin screen to (a) edit the site's information (projects, experience, education, skills + levels, about copy, EN/JA) and (b) add/remove GitHub repos that feed the Activity dashboard.
+
+Design constraints to settle at phase 8 brainstorm:
+- **Auth is mandatory** before any write path exists: single-owner login (password hash or GitHub OAuth restricted to the owner), httpOnly session cookie, CSRF protection, rate limit, audit log. No admin route ships unauthenticated.
+- **Storage:** content moves from `src/content/*.ts` to MongoDB (already in the stack); keep the files as seed/fallback so the site still builds if the DB is down. Validate every write with the same zod shapes the site renders from; keep the "no unbacked skills" rule (a skill needs a project or evidence entry).
+- **Repo tracking:** the current Activity graph uses GitHub's public per-account calendar (no per-repo data). Tracking chosen repos needs the GitHub REST/GraphQL API: commits per day per repo. Public repos work unauthenticated (60 req/h); private repos need a fine-grained read-only token stored server-side only. Decide: per-repo graph vs. union of tracked repos, and cache (daily revalidate).
+- Privacy: tracking private company repos publishes activity counts only (dates and numbers, never messages or names) and needs the owner's explicit per-repo opt-in.
+- Revalidation: saving in the manager triggers `revalidateTag` so the public site updates without a redeploy.
