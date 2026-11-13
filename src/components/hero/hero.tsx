@@ -1,25 +1,25 @@
 import claudeCode from "thesvg/claude-code";
 import figma from "thesvg/figma";
 import github from "thesvg/github";
-import googleCloud from "thesvg/googlecloud";
 import mysql from "thesvg/mysql";
+import express from "thesvg/expressdotjs";
 import mcp from "thesvg/model-context-protocol";
-import nextjs from "thesvg/nextdotjs";
-import python from "thesvg/python";
+import node from "thesvg/nodedotjs";
+import react from "thesvg/react";
 import typescript from "thesvg/typescript";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { Avatar, type ChipData } from "./avatar";
 
-// the toolkit around Claude: edit this list to change the floating chips
+// the toolkit around Claude — only tools backed by projects or LinkedIn (see content/skills.ts EVIDENCE)
 const TOOLS = [
   { label: "Claude Code", icon: claudeCode },
   { label: "MCP", icon: mcp },
   { label: "Figma", icon: figma },
   { label: "GitHub", icon: github },
-  { label: "Next.js", icon: nextjs },
+  { label: "React", icon: react },
   { label: "TypeScript", icon: typescript },
-  { label: "Python", icon: python },
-  { label: "Vertex AI", icon: googleCloud },
+  { label: "Node.js", icon: node },
+  { label: "Express", icon: express },
   { label: "MySQL", icon: mysql },
 ];
 

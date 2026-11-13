@@ -142,3 +142,11 @@
     }
   }
 }
+
+/* scrollbar hidden on request; scrolling (wheel, touch, keys, Lenis) is unaffected */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}

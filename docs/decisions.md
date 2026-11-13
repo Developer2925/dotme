@@ -27,3 +27,21 @@
 - Projects horizontal track and education stepper moved to phase 3 (need content).
 
 **Security audit (inline, phase 2 diff).** New deps `locomotive-scroll@5.0.2`, `lenis`, `thesvg@4.0.7`: MIT, no install scripts. `npm audit`: 0. No HTML sinks; icon SVGs come from a pinned dependency at build time and are only used as `mask-image` data URIs (covered by `img-src data:`). Cursor label reads a `data-cursor` attribute rendered as React text. Production build under CSP: no console errors. Confirmed findings: none. Not covered: reduced-motion path was code-reviewed only, not emulated.
+
+## 2026-11-13 — Phase 3 (about, projects, skills, activity, experience, education)
+
+**Decisions**
+- Projects use the 21st.dev "Dish Orbit Carousel" (GSAP + ScrollTrigger), adapted in `src/components/ui/project-orbit-carousel.tsx`: project fields, `loop` removed (looping jumped the scroll back and trapped the page), embedded font removed (CSP `font-src 'self'` blocks data: fonts), site tokens instead of `--color-*` (Tailwind v4 `@theme inline` does not emit them). Pure helpers live in `orbit-math.ts` with tests.
+- Project plates are generated SVG monogram discs (`lib/plate.ts`) until round screenshot cut-outs exist.
+- Skills: only skills backed by a project stack or recorded evidence (`EVIDENCE` in `content/skills.ts`); `content.test.ts` fails on any unbacked label. Removed per owner: Python, Vertex AI, RAG, Ollama, PostgreSQL, Next.js.
+- Skill levels are self-assessed drafts; project counts are computed from `content/projects.ts`.
+- GitHub activity parsed server-side from the public calendar, revalidated daily; hidden if unreachable.
+- Education ordered most recent first.
+- Verification note: the in-app browser pane runs at 0 rAF/s while hidden, so scroll-driven checks were done in Chrome.
+
+**Security audit (inline, phase 3 diff).** New dep `gsap@3.15.1` (standard no-charge licence, no install scripts); `npm audit`: 0.
+- `getContributions`: fixed host, username validated `^[A-Za-z0-9-]{1,39}$`, 8 s timeout, parser returns only dates/levels/counts (tested with a hostile `<script>` cell). No SSRF surface.
+- `plate()`: name XML-escaped, accent validated as 6-digit hex (tested); rendered via `<img>` so SVG cannot run script.
+- Carousel `<style>` is a static constant; no user input reaches it. No `dangerouslySetInnerHTML` / `innerHTML` / `eval` in `src`.
+- Confirmed findings: none. Not covered: mobile layout of the carousel (container-query path) was not checked in a real browser; reduced-motion path code-reviewed only.
+- Performance note: first-load JS 216 kB (GSAP + carousel). Revisit in phase 7.

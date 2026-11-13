@@ -1,0 +1,72 @@
+"use client";
+
+import { motion } from "motion/react";
+import type { Dictionary } from "@/i18n/dictionaries/en";
+import { Reveal } from "../reveal";
+import { SectionHeading } from "../section-heading";
+
+export type SkillGroupItem = { title: string; skills: { label: string; mask: string | null; level: number; projects: number }[] };
+
+type Props = { groups: SkillGroupItem[]; title: string; kicker: string; t: Dictionary["skillsUi"]; children?: React.ReactNode };
+
+const tierOf = (level: number, tiers: string[]) => tiers[level >= 85 ? 3 : level >= 70 ? 2 : level >= 50 ? 1 : 0];
+
+export function Skills({ groups, title, kicker, t, children }: Props) {
+  const tiers = t.tiers.split("|");
+  return (
+    <div className="mx-auto max-w-7xl px-6 py-28 md:px-12 md:py-36">
+      <SectionHeading index="03" title={title} kicker={kicker} />
+      <div className="mt-14 grid gap-x-14 gap-y-12 md:grid-cols-2">
+        {groups.map((g) => (
+          <Reveal key={g.title}>
+            <h3 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{g.title}</h3>
+            <ul className="mt-5 divide-y border-y">
+              {g.skills.map((s, i) => (
+                <li key={s.label} className="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 gap-y-2 py-3">
+                  {s.mask ? (
+                    <span
+                      aria-hidden
+                      style={{ maskImage: s.mask, WebkitMaskImage: s.mask }}
+                      className="size-4 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
+                    />
+                  ) : (
+                    <span aria-hidden className="mx-auto size-1.5 rounded-full bg-muted-foreground" />
+                  )}
+                  <span className="text-sm">
+                    {s.label}
+                    {s.projects > 0 && (
+                      <span className="ml-2 font-mono text-[11px] text-muted-foreground">
+                        {s.projects} {t.used}
+                      </span>
+                    )}
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{tierOf(s.level, tiers)}</span>
+                  <div
+                    role="meter"
+                    aria-label={s.label}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={s.level}
+                    aria-valuetext={tierOf(s.level, tiers)}
+                    className="col-span-3 h-1 overflow-hidden rounded-full bg-muted"
+                  >
+                    <motion.div
+                      className="h-full origin-left rounded-full bg-coral"
+                      style={{ width: `${s.level}%` }}
+                      initial={{ scaleX: 0 }}
+                      whileInView={{ scaleX: 1 }}
+                      viewport={{ once: true, margin: "-40px" }}
+                      transition={{ duration: 0.9, delay: 0.04 * i, ease: [0.23, 1, 0.32, 1] }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        ))}
+      </div>
+      <p className="mt-8 font-mono text-[11px] text-muted-foreground">{t.note}</p>
+      {children}
+    </div>
+  );
+}

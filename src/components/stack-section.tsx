@@ -53,10 +53,11 @@ export function StackSection({ id, first, label, className = "", children }: Pro
         ref={sectionRef}
         aria-label={label}
         style={{ top }}
-        className={`sticky overflow-hidden bg-background ${
+        className={`sticky overflow-clip bg-background ${
           first ? "" : "-mt-8 rounded-t-[2rem] border-t shadow-[0_-12px_40px_rgb(0_0_0/var(--shadow-opacity))]"
         } ${className}`}
       >
+        {/* overflow-clip, not hidden: hidden makes a scroll container and breaks nested sticky tracks */}
         <motion.div className="relative z-0" style={reduce ? undefined : { scale, transformOrigin: "50% 0%" }}>
           {children}
         </motion.div>
