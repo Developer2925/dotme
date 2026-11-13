@@ -3,7 +3,7 @@
 import { Button, Description, ProgressBar } from "@heroui/react";
 import { useRef, useState } from "react";
 import type { ImageRef } from "@/lib/content/schema";
-import { ItemList, LText, RemoveButton } from "./fields";
+import { LText, RemoveButton } from "./fields";
 
 const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
 const MAX = 8 * 1024 * 1024;
@@ -110,18 +110,83 @@ export function CoverField({ value, onChange }: { value: ImageRef | null; onChan
   );
 }
 
+/** Viewer-style gallery: the selected screenshot large with its alt text, thumbnails below to switch. */
 export function GalleryField({ value, onChange }: { value: ImageRef[]; onChange: (v: ImageRef[]) => void }) {
+  const [selected, setSelected] = useState(0);
+  const index = Math.min(selected, Math.max(0, value.length - 1)); // stays valid after a removal
+  const current = value[index];
+
+  const update = (img: ImageRef) => onChange(value.map((x, i) => (i === index ? img : x)));
+  const move = (d: -1 | 1) => {
+    const next = [...value];
+    [next[index], next[index + d]] = [next[index + d], next[index]];
+    onChange(next);
+    setSelected(index + d); // keep the same image selected
+  };
+  const remove = () => onChange(value.filter((_, i) => i !== index));
+
   return (
-    <section className="space-y-3">
-      <ItemList
-        title="Gallery (case-study page)"
-        items={value}
-        max={8}
-        onChange={onChange}
-        name={(img) => img.alt.en || "Screenshot"}
-        render={(img, set) => <Preview img={img} onChange={set} />}
+    <section className="space-y-3" aria-label="Gallery (case-study page)">
+      <h4 className="font-medium">
+        Gallery (case-study page) <span className="text-sm font-normal text-muted">{value.length}/8</span>
+      </h4>
+
+      {current && (
+        <div className="space-y-4 rounded-2xl border border-separator p-4">
+          {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of a /media image */}
+          <img
+            key={current.id}
+            src={`/media/${current.id}`}
+            alt=""
+            width={current.w}
+            height={current.h}
+            className="h-72 w-full rounded-xl bg-surface object-contain sm:h-80"
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="mr-auto text-sm text-muted" aria-live="polite">
+              Screenshot {index + 1} of {value.length}
+            </p>
+            <Button size="sm" variant="ghost" isDisabled={index === 0} onPress={() => move(-1)}>
+              ← Earlier
+            </Button>
+            <Button size="sm" variant="ghost" isDisabled={index === value.length - 1} onPress={() => move(1)}>
+              Later →
+            </Button>
+            <RemoveButton what={`screenshot ${index + 1}`} onConfirm={remove} />
+          </div>
+          <LText label="Alt text: what the screen shows" value={current.alt} onChange={(alt) => update({ ...current, alt })} max={140} optionalEn />
+        </div>
+      )}
+
+      {value.length > 0 && (
+        <ul className="flex flex-wrap gap-2" aria-label="Gallery thumbnails">
+          {value.map((img, i) => (
+            <li key={img.id}>
+              <button
+                type="button"
+                onClick={() => setSelected(i)}
+                aria-pressed={i === index}
+                aria-label={`Show screenshot ${i + 1}${img.alt.en ? `: ${img.alt.en}` : ""}`}
+                className={`block overflow-hidden rounded-lg border-2 transition-[border-color,transform] duration-150 ease-out active:scale-[0.97] ${
+                  i === index ? "border-accent" : "border-transparent opacity-80 hover:opacity-100"
+                }`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail from /media */}
+                <img src={`/media/${img.id}?s=thumb`} alt="" width={80} height={50} className="h-[50px] w-20 object-cover object-top" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Uploader
+        label="Add screenshot"
+        disabled={value.length >= 8}
+        onDone={(img) => {
+          onChange([...value, img]);
+          setSelected(value.length); // show the new one
+        }}
       />
-      <Uploader label="Add screenshot" disabled={value.length >= 8} onDone={(img) => onChange([...value, img])} />
     </section>
   );
 }
