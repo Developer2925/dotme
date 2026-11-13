@@ -45,3 +45,15 @@
 - Carousel `<style>` is a static constant; no user input reaches it. No `dangerouslySetInnerHTML` / `innerHTML` / `eval` in `src`.
 - Confirmed findings: none. Not covered: mobile layout of the carousel (container-query path) was not checked in a real browser; reduced-motion path code-reviewed only.
 - Performance note: first-load JS 216 kB (GSAP + carousel). Revisit in phase 7.
+
+## 2026-11-13 — Phase 4 (case studies, page transitions)
+
+**Decisions**
+- Page transitions use the View Transitions API directly (no library): `TransitionProvider` wraps `router.push` in `document.startViewTransition` and releases the snapshot when `usePathname` changes (2 s safety timeout). CSS in `globals.css`: old page recedes, new page slides up over it. Falls back to a plain push when the API is missing or `prefers-reduced-motion` is set.
+- `shouldTransition` (tested) limits animation to plain left clicks to a different same-origin path; modifier clicks, `_blank`, other origins, same-page and hash-only links stay native.
+- Navbar has its own `view-transition-name` so it stays put while pages swap; on case-study pages its links point to `/{locale}#id` and no section is highlighted.
+- Case studies (`/[locale]/projects/[slug]`, statically generated, `dynamicParams = false`) show only existing facts: summary, description, stack, year, type. No invented problem/role/outcome sections; a "being prepared" note stands in until the owner supplies screens and details.
+- Phase 8 (portfolio manager with tracked GitHub repos) queued in the spec; see memory note.
+
+**Security audit (inline, phase 4 diff).** No new dependencies; `npm audit`: 0. Navigation targets come only from typed content and locale constants; `shouldTransition` rejects cross-origin URLs before `router.push`. Slugs are validated by `generateStaticParams` + `dynamicParams = false` (unknown slug → 404, checked). No HTML sinks. Confirmed findings: none. Not covered: reduced-motion path (code-reviewed only); View Transitions verified in Chrome only (Safari/Firefox fall back to instant navigation).
+- Dev-server note: running `next build` while `next dev` is up corrupts `.next`; stop dev first.

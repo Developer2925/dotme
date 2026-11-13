@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/navbar/navbar";
 import { Cursor } from "@/components/cursor";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { TransitionProvider } from "@/components/transition/transition-provider";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import "../globals.css";
@@ -51,8 +52,10 @@ export default async function LocaleLayout({ children, params }: Props) {
           >
             {t.skip}
           </a>
-          <Navbar locale={locale} t={t.nav} toggles={t.toggles} />
-          <main id="main">{children}</main>
+          <TransitionProvider>
+            <Navbar locale={locale} t={t.nav} toggles={t.toggles} />
+            <main id="main">{children}</main>
+          </TransitionProvider>
           <SmoothScroll />
           <Cursor />
         </ThemeProvider>

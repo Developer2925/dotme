@@ -3,6 +3,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { TransitionLink } from "../transition/transition-provider";
 import { ARC_SWEEP, arcPath, arcRest, fitSize, scrollSteps, segmentFor, stepDirection, stripStart, wrapIndex } from "./orbit-math";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -34,6 +35,8 @@ export type OrbitItem = {
   tags: string[];
   /** Arc + badge colour (hex or rgb()). */
   accent: string;
+  /** Case-study page for this item. */
+  href: string;
 };
 
 export type OrbitLabels = {
@@ -44,6 +47,7 @@ export type OrbitLabels = {
   tags: string;
   prev: string;
   next: string;
+  open: string;
   /** e.g. "Project {n} of {total}: {name}" */
   status: (n: number, total: number, name: string) => string;
 };
@@ -106,6 +110,7 @@ const CSS =
   ".dsh-desc{font-size:12px;line-height:1.45;margin:0;color:var(--muted-foreground);display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}" +
   ".dsh-ing{display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0;list-style:none}" +
   ".dsh-ing li{font-family:var(--font-mono);font-size:10.5px;padding:4px 9px;border-radius:99px;background:color-mix(in oklab,var(--foreground) 7%,transparent)}" +
+  ".dsh-open{display:inline-block;margin-top:14px;font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--chart-1);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}" +
   ".dsh-strip{position:absolute;left:130px;top:362px;width:550px;height:122px;display:flex;align-items:center}" +
   ".dsh-arrow{width:36px;height:36px;display:grid;place-items:center;flex:none}" +
   ".dsh-arrow svg{width:12px;height:16px;fill:currentColor}" +
@@ -405,6 +410,14 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
                       ))}
                     </ul>
                   )}
+                  <TransitionLink
+                    href={d.href}
+                    tabIndex={i === index ? 0 : -1}
+                    data-cursor="Open"
+                    className="dsh-open"
+                  >
+                    {labels.open} →
+                  </TransitionLink>
                 </div>
               ))}
             </div>

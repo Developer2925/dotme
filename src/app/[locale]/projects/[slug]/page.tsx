@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { TransitionLink } from "@/components/transition/transition-provider";
+import { projects } from "@/content/projects";
+import { isLocale, locales } from "@/i18n/config";
+import { getDictionary } from "@/i18n/get-dictionary";
+
+type Props = { params: Promise<{ locale: string; slug: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return locales.flatMap((locale) => projects.map((p) => ({ locale, slug: p.slug })));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const project = projects.find((p) => p.slug === slug);
+  if (!isLocale(locale) || !project) return {};
+  return { title: `${project.title} — Om Dhakulkar`, description: project.summary[locale] };
+}
+
+export default async function CaseStudy({ params }: Props) {
+  const { locale, slug } = await params;
+  if (!isLocale(locale)) notFound();
+  const index = projects.findIndex((p) => p.slug === slug);
+  if (index < 0) notFound();
+  const project = projects[index];
+  const next = projects[(index + 1) % projects.length];
+  const t = getDictionary(locale);
+  const c = t.caseStudy;
+
+  const facts = [
+    [c.type, t.projects[project.kind]],
+    [c.year, project.year],
+  ];
+
+  return (
+    <article className="mx-auto min-h-svh max-w-4xl px-6 pb-28 pt-32 md:px-12">
+      <TransitionLink
+        href={`/${locale}#projects`}
+        className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground transition-colors hover-fine:text-foreground"
+      >
+        ← {c.back}
+      </TransitionLink>
+
+      <p className="mt-12 font-mono text-xs uppercase tracking-[0.2em] text-coral">
+        {String(index + 1).padStart(2, "0")} · {project.year}
+      </p>
+      <h1 className="mt-4 font-serif text-5xl leading-[1.05] tracking-tight md:text-7xl">{project.title}</h1>
+      <p className="mt-6 max-w-2xl text-xl text-muted-foreground">{project.summary[locale]}</p>
+
+      <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border">
+        {facts.map(([k, v]) => (
+          <div key={k} className="bg-card p-5">
+            <dt className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{k}</dt>
+            <dd className="mt-1 text-lg">{v}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className="mt-14">
+        <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{c.overview}</h2>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed">{project.description[locale]}</p>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{c.stack}</h2>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {project.stack.map((s) => (
+            <li key={s} className="rounded-full border bg-card px-3 py-1.5 font-mono text-xs">
+              {s}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p className="mt-12 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">{c.notes}</p>
+
+      <TransitionLink
+        href={`/${locale}/projects/${next.slug}`}
+        className="mt-16 block border-t pt-8 transition-colors hover-fine:text-coral"
+      >
+        <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{c.next} →</span>
+        <span className="mt-2 block font-serif text-3xl tracking-tight md:text-5xl">{next.title}</span>
+      </TransitionLink>
+    </article>
+  );
+}

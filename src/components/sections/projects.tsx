@@ -22,6 +22,7 @@ export function Projects({ items, t, title }: Props) {
       tags: t.stack,
       prev: t.prev,
       next: t.next,
+      open: t.open,
       status: (n: number, total: number, name: string) =>
         t.status.replace("{n}", String(n)).replace("{total}", String(total)).replace("{name}", name),
     }),

@@ -45,6 +45,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           description: p.description[locale],
           tags: p.stack,
           accent,
+          href: `/${locale}/projects/${p.slug}`,
         };
       }),
   );

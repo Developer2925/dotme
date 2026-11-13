@@ -18,10 +18,13 @@ type Props = { locale: Locale; t: Dictionary["nav"]; toggles: Dictionary["toggle
 
 export function Navbar({ locale, t, toggles }: Props) {
   const reduce = useReducedMotion();
-  const active = useActiveSection(SECTIONS);
+  const scrolled = useActiveSection(SECTIONS);
   const [nav, setNav] = useState(initialNavState);
   const [open, setOpen] = useState(false);
   const { scrollY } = useScroll();
+  const onHome = usePathname() === `/${locale}`;
+  const active = onHome ? scrolled : ""; // no section is "current" on case-study pages
+  const hrefFor = (id: string) => (onHome ? `#${id}` : `/${locale}#${id}`);
 
   useMotionValueEvent(scrollY, "change", (y) => setNav((prev) => nextNavState(prev, y)));
 
@@ -33,6 +36,8 @@ export function Navbar({ locale, t, toggles }: Props) {
   return (
     <motion.header
       className="fixed inset-x-0 top-4 z-50 flex justify-center px-4"
+      // own view-transition layer: the bar stays put while pages swap underneath
+      style={{ viewTransitionName: "site-nav" }}
       initial={false}
       animate={{ transform }}
       transition={{ duration: 0.25, ease: EASE_OUT }}
@@ -52,7 +57,7 @@ export function Navbar({ locale, t, toggles }: Props) {
                 />
               )}
               <a
-                href={`#${id}`}
+                href={hrefFor(id)}
                 aria-current={active === id ? "location" : undefined}
                 className={`relative z-10 block rounded-full px-4 py-2 text-sm transition-colors duration-200 ${
                   active === id ? "text-background" : "text-muted-foreground hover-fine:text-foreground"
@@ -67,7 +72,7 @@ export function Navbar({ locale, t, toggles }: Props) {
         <span className="mx-1 hidden h-5 w-px bg-border md:block" aria-hidden />
         <LocaleSwitch locale={locale} toggles={toggles} />
         <ThemeToggle label={toggles.theme} />
-        <MobileMenu open={open} setOpen={setOpen} active={active} t={t} reduce={!!reduce} />
+        <MobileMenu open={open} setOpen={setOpen} active={active} t={t} reduce={!!reduce} hrefFor={hrefFor} />
       </nav>
     </motion.header>
   );
@@ -109,6 +114,7 @@ function ThemeToggle({ label }: { label: string }) {
 }
 
 type MenuProps = {
+  hrefFor: (id: string) => string;
   open: boolean;
   setOpen: (v: boolean) => void;
   active: string;
@@ -116,7 +122,7 @@ type MenuProps = {
   reduce: boolean;
 };
 
-function MobileMenu({ open, setOpen, active, t, reduce }: MenuProps) {
+function MobileMenu({ open, setOpen, active, t, reduce, hrefFor }: MenuProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -172,7 +178,7 @@ function MobileMenu({ open, setOpen, active, t, reduce }: MenuProps) {
               {SECTIONS.map((id) => (
                 <li key={id}>
                   <a
-                    href={`#${id}`}
+                    href={hrefFor(id)}
                     onClick={() => setOpen(false)}
                     aria-current={active === id ? "location" : undefined}
                     className={`block rounded-xl px-4 py-3 text-base ${
