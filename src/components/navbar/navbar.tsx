@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { LiquidNavbar } from "@/components/ui/liquid-glass-navbar";
+import { LiquidNavbar, type LiquidNavItem } from "@/components/ui/liquid-glass-navbar";
 import { GlassFilter } from "./glass-filter";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -26,7 +26,7 @@ export function Navbar({ locale, t, toggles }: Props) {
   const onHome = usePathname() === `/${locale}`;
   const active = onHome ? scrolled : ""; // no section is "current" on case-study pages
   const hrefFor = (id: string) => (onHome ? `#${id}` : `/${locale}#${id}`);
-  const { resolvedTheme } = useTheme();
+  const tone = useTone();
   const items = SECTIONS.map((id) => ({ label: t[id], href: hrefFor(id), fx: "none" as const }));
   const activeIndex = (SECTIONS as readonly string[]).indexOf(active); // -1 on case-study pages: no drop
 
@@ -44,10 +44,15 @@ export function Navbar({ locale, t, toggles }: Props) {
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
       <div className="hidden md:block">
-        <LiquidNavbar items={items} active={activeIndex} tone={resolvedTheme === "light" ? "light" : "dark"} label={t.primary} />
+        <LiquidNavbar items={items} active={activeIndex} tone={tone} label={t.primary} />
+      </div>
+      <div className="hidden items-center gap-2 md:flex">
+        <LanguagePill locale={locale} toggles={toggles} />
+        <ThemePill toggles={toggles} />
       </div>
       <GlassFilter target={navRef} id="lg-nav" />
-      <div ref={navRef} className="liquid-glass relative flex items-center gap-1 rounded-full p-1.5">
+      {/* phones: the compact glass pill with the switch, theme button and menu */}
+      <div ref={navRef} className="liquid-glass relative flex items-center gap-1 rounded-full p-1.5 md:hidden">
         <LocaleSwitch locale={locale} toggles={toggles} />
         <ThemeToggle label={toggles.theme} />
         <MobileMenu open={open} setOpen={setOpen} active={active} t={t} reduce={!!reduce} hrefFor={hrefFor} />
@@ -90,6 +95,68 @@ function LocaleSwitch({ locale, toggles }: { locale: Locale; toggles: Dictionary
       </span>
     </button>
   );
+}
+
+/** Desktop language selector in the navbar's water style: two items, the drop sits on the current language. */
+function LanguagePill({ locale, toggles }: { locale: Locale; toggles: Dictionary["toggles"] }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [shown, setShown] = useState<Locale>(locale); // the drop moves at once; the route follows
+  useEffect(() => setShown(locale), [locale]);
+  const items: LiquidNavItem[] = [
+    { label: "EN", fx: "none" },
+    { label: "日本語", fx: "none" },
+  ];
+  return (
+    <LiquidNavbar
+      items={items}
+      active={shown === "en" ? 0 : 1}
+      tone={useTone()}
+      compact={false}
+      label={toggles.languageName}
+      onChange={(i) => {
+        const next: Locale = i === 0 ? "en" : "ja";
+        setShown(next);
+        router.push(pathname.replace(/^\/(en|ja)(?=\/|$)/, `/${next}`));
+      }}
+    />
+  );
+}
+
+const SUN = (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </svg>
+);
+const MOON = (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+  </svg>
+);
+
+/** Desktop theme selector in the same style: sun and moon, the drop sits on the current theme. */
+function ThemePill({ toggles }: { toggles: Dictionary["toggles"] }) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const items: LiquidNavItem[] = [
+    { label: toggles.light, icon: SUN, fx: "spin" },
+    { label: toggles.dark, icon: MOON, fx: "pop" },
+  ];
+  return (
+    <LiquidNavbar
+      items={items}
+      active={resolvedTheme === "light" ? 0 : 1}
+      tone={useTone()}
+      compact
+      label={toggles.theme}
+      onChange={(i) => setTheme(i === 0 ? "light" : "dark")}
+    />
+  );
+}
+
+/** Water tone follows the theme; dark until mounted so server and client markup match. */
+function useTone() {
+  return useTheme().resolvedTheme === "light" ? "light" : "dark";
 }
 
 function ThemeToggle({ label }: { label: string }) {

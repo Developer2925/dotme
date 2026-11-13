@@ -31,6 +31,9 @@ const ja: Dictionary = {
     theme: "カラーテーマを切り替え",
     language: "EN",
     languageLabel: "英語に切り替え",
+    languageName: "言語",
+    light: "ライトテーマ",
+    dark: "ダークテーマ",
   },
   sections: {
     about: "自己紹介",

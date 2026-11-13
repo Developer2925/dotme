@@ -29,6 +29,9 @@ const en = {
     theme: "Toggle colour theme",
     language: "日本語",
     languageLabel: "Switch to Japanese",
+    languageName: "Language",
+    light: "Light theme",
+    dark: "Dark theme",
   },
   sections: {
     about: "About",
