@@ -130,3 +130,32 @@ Observed (unthrottled) LCP is about 0.3 s; the throttled number is dominated by 
 - Code: no HTML sinks or dynamic code; both external links carry `noopener noreferrer`; no user input reaches CSS, the DOM as HTML, or a database operator.
 - Confirmed findings: none.
 - Residual risks / needs validation: (1) CSP keeps `script-src 'unsafe-inline'` for Next's bootstrap and the theme script; nonces would remove it; (2) `x-forwarded-for` behaviour on the real host (global cap is the backstop); (3) Atlas hardening is the owner's side: use a database user limited to `readWrite` on `portfolio`, and an IP allow-list where the host has fixed egress; (4) messages are kept until deleted: no retention policy or deletion UI until phase 8; (5) the repo currently looks private; if it is ever made public, `docs/` contains the owner's email and summaries of internal projects; (6) reduced-motion and Safari/Firefox paths were reviewed in code, not run.
+
+## Phase 8 — Portfolio manager (2026-11-13)
+
+Spec: `docs/superpowers/specs/2026-11-13-portfolio-manager-design.md`. Plan: `docs/superpowers/plans/2026-11-13-phase-8-portfolio-manager.md`.
+
+**Decisions**
+- Content lives in MongoDB as one zod-validated `SiteContent` document: `content_draft` (single doc, optimistic `rev`) and `content_versions` (last 10). The public site reads the newest version through `getContent()` (`unstable_cache`, tag `content`) and falls back to `seed` (today's `src/content` + dictionaries) when Mongo is unset, empty, unreachable or holds an unpublishable doc.
+- Two schemas: `draftContent` (shape and limits; saving) and `publishableContent` (plus unique slugs/ids and the no-invented-skills rule; publishing and every public read).
+- Core + custom fields: every section and item has `custom: CustomField[]` (text / link / list, max 12). Links accept only `https:` and `mailto:`; social links only `https:`. Rendered by one `Details` component as text.
+- Auth.js `next-auth@5.0.0-beta.32` (pinned exact; beta tag, review on each upgrade). Google + GitHub, JWT sessions (8 h). Allowlist only in env: `ADMIN_GOOGLE_EMAIL` (verified email) and `ADMIN_GITHUB_ID` (numeric id, not the username). `signIn` refuses everyone else; `requireAdmin()` re-checks the allowlist in every server action, `requireAdminPage()` in every admin page (layouts and pages render in parallel, so the layout gate alone is not enough).
+- HeroUI `@heroui/react@3.2.7` / `@heroui/styles@3.2.7` only under `/admin` (its own root layout and CSS). A test fails if `src/components`, `src/app/[locale]` or `globals.css` import `@heroui/`. HeroUI is client-only, so server pages import it via `src/app/admin/ui.tsx`.
+- Tracked repos: only repos whose `owner.id` equals `ADMIN_GITHUB_ID`, stored by numeric repo id (renames survive, transfers drop out). Stats via read-only `GITHUB_TOKEN`, cached 1 h (tag `repos`). Private repos hide their name unless opted in.
+- `/admin`, `/admin/*`, `/api/auth/*`: `Cache-Control: private, no-store`, `X-Robots-Tag: noindex, nofollow`, CSP `form-action` adds Google and GitHub for the OAuth redirect. `robots.txt` disallows `/admin` and `/api`. Middleware skips `/admin`.
+- Case studies: `dynamicParams` is now true; `generateStaticParams` uses `getPublishedContent()` (it runs outside a request, where `draftMode()` throws).
+
+**Deviations from the spec**: one editor page with a section switcher (unsaved edits survive switching); up/down buttons instead of drag-and-drop; preview via Next `draftMode()` on the real `/en`/`/ja` pages; manual "delete older than N days" (default 180) instead of a schedule; repos sorted by add time; project custom fields on the case-study page, section-level ones under the carousel.
+
+**Verification**: 152 unit tests + 13 Atlas integration tests (throwaway databases, dropped; `portfolio` untouched). Manual run in dev with a memory store and a locally minted test session: edit → save → publish → live; draft visible only in the owner's preview; rollback restores the earlier version. Lighthouse mobile `/en`: 90 / 100 / 100 / 100, LCP 3.6 s (unchanged from phase 7); `/en` first-load JS unchanged at 174 kB and loads no HeroUI CSS.
+
+**Security audit (full, inline, phase 8 diff `4ea881a..phase-8-manager`).**
+- Entry points: 9 exported server actions (3 content, 3 inbox, 3 repos) all call `requireAdmin()` first; sign-in/sign-out actions are unauthenticated by design. Route handlers: `/admin/preview` checks `isAdmin()` (403 otherwise, locale whitelisted, no open redirect); `/admin/preview/exit` only clears the preview cookie. Unit test proves every content action throws before touching storage without a session.
+- Access matrix (dev, test tokens): no cookie → 307 to login; valid session for a non-allowlisted GitHub id → 307; owner → 200, on all four admin pages.
+- Injection: content is rendered as React text; link schemes validated on save and again on every public read; slugs, ids, icon keys are regex/enum bound; project titles reach the plate SVG through the existing escaper; GitHub calls only go to `api.github.com` with a regex-bound name or a numeric id; inbox ids must be 24-hex ObjectIds; retention days bounded 7–3650.
+- Draft leakage: drafts are served only when the preview cookie is set and `isAdmin()` passes; a visitor with a stolen preview cookie still gets the published version.
+- Secrets: no secret values in the repo; `GITHUB_TOKEN` and OAuth secrets are read server-side only; `ipHash` is never sent to the inbox page.
+- Headers verified live on the production build (admin and auth routes carry the stricter set above; public pages unchanged). `npm audit --omit=dev`: 0.
+- Confirmed findings: none.
+- Needs validation at deploy: (1) on a non-Vercel host Auth.js needs `AUTH_URL` or `AUTH_TRUST_HOST=true`, and cookies must come out `__Secure-` over HTTPS; (2) OAuth callback URLs must exactly match the deployed `SITE_URL`; (3) `/api/auth/*` answers 500 until `AUTH_SECRET` is set (fails closed, but noisy).
+- Not covered: real Google/GitHub sign-in (needs the owner's OAuth apps), tracked-repo add against the live GitHub API (needs `GITHUB_TOKEN`), Safari/Firefox rendering of the admin UI.
