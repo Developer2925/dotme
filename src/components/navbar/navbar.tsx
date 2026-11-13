@@ -44,7 +44,7 @@ export function Navbar({ locale, t, toggles }: Props) {
     >
       <nav
         aria-label={t.primary}
-        className="relative flex items-center gap-1 rounded-full border bg-card/70 p-1.5 shadow-[0_6px_24px_rgb(0_0_0/var(--shadow-opacity))] backdrop-blur-md"
+        className="liquid-glass relative flex items-center gap-1 rounded-full p-1.5"
       >
         <ul className="hidden items-center md:flex">
           {SECTIONS.map((id) => (
@@ -53,14 +53,14 @@ export function Navbar({ locale, t, toggles }: Props) {
                 <motion.span
                   layoutId={reduce ? undefined : "nav-pill"}
                   transition={PILL_SPRING}
-                  className="absolute inset-0 rounded-full bg-foreground"
+                  className="absolute inset-0 rounded-full bg-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]"
                 />
               )}
               <a
                 href={hrefFor(id)}
                 aria-current={active === id ? "location" : undefined}
                 className={`relative z-10 block rounded-full px-4 py-2 text-sm transition-colors duration-200 ${
-                  active === id ? "text-background" : "text-muted-foreground hover-fine:text-foreground"
+                  active === id ? "text-background" : "text-foreground/70 hover-fine:text-foreground"
                 }`}
               >
                 {t[id]}
@@ -79,7 +79,7 @@ export function Navbar({ locale, t, toggles }: Props) {
 }
 
 const pressable =
-  "grid h-9 min-w-9 place-items-center rounded-full px-2 text-sm text-muted-foreground transition-[transform,color] duration-150 ease-out active:scale-[0.97] hover-fine:text-foreground";
+  "grid h-9 min-w-9 place-items-center rounded-full px-2 text-sm text-foreground/70 transition-[transform,color] duration-150 ease-out active:scale-[0.97] hover-fine:text-foreground";
 
 function LocaleSwitch({ locale, toggles }: { locale: Locale; toggles: Dictionary["toggles"] }) {
   const pathname = usePathname();
@@ -172,7 +172,7 @@ function MobileMenu({ open, setOpen, active, t, reduce, hrefFor }: MenuProps) {
             animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, transform: "translateY(-4px) scale(0.98)", transition: { duration: 0.12 } }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
-            className="absolute right-0 top-[calc(100%+0.5rem)] w-56 rounded-2xl border bg-popover p-2 shadow-xl"
+            className="liquid-glass liquid-glass-opaque absolute right-0 top-[calc(100%+0.5rem)] w-56 rounded-2xl p-2"
           >
             <ul>
               {SECTIONS.map((id) => (
