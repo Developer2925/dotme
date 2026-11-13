@@ -13,5 +13,5 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   // skip Next internals, API routes, the admin app and anything with a file extension
-  matcher: ["/((?!_next|api|admin(?:/|$)|.*\\..*).*)"],
+  matcher: ["/((?!_next|api|admin(?:/|$)|media(?:/|$)|.*\\..*).*)"],
 };

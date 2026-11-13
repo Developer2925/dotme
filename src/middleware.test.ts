@@ -14,5 +14,6 @@ describe("middleware matcher", () => {
     expect(matches("/admin")).toBe(false);
     expect(matches("/admin/repos")).toBe(false);
     expect(matches("/api/auth/signin")).toBe(false);
+    expect(matches("/media/0123456789abcdef01234567")).toBe(false);
   });
 });
