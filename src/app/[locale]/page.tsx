@@ -16,7 +16,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { getContent } from "@/lib/content/get-content";
 import { pick, resolveChips, resolveFields, resolveRoles, resolveSkills, resolveSocials, resolveSteps } from "@/lib/content/resolve";
 import { getContributions } from "@/lib/contributions";
-import { plate } from "@/lib/plate";
+import { preview } from "@/lib/preview";
 import { getTrackedRepos } from "@/lib/repos/get-tracked";
 
 const ACCENTS = ["#F26A4B", "#E8B07A", "#9DB89A", "#8FB3C9", "#C9A6D8", "#E6C86E"];
@@ -51,8 +51,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           title: p.lines[0],
           subtitle: p.lines[1],
           label: p.title,
-          image: plate(p.title, accent),
-          alt: p.title,
+          image: preview(accent), // empty preview card until a screenshot is uploaded (phase 9)
+          alt: "", // decorative placeholder; the title is the heading next to it
           eyebrow: `${n} · ${p.year}`,
           badge: n,
           heading: pick(p.summary, locale),

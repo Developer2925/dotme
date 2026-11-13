@@ -4,13 +4,13 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { TransitionLink } from "../transition/transition-provider";
-import { ARC_SWEEP, arcPath, arcRest, fitSize, scrollSteps, segmentFor, stepDirection, stripStart, trackHeight, wrapIndex } from "./orbit-math";
+import { fitSize, scrollSteps, segmentFor, stepDirection, stripStart, trackHeight, wrapIndex } from "./orbit-math";
 
 gsap.registerPlugin(ScrollTrigger);
 
 /*
  * Adapted from 21st.dev "Dish Orbit Carousel": the item disc swings out on a wide orbit while the next swings in,
- * the two-weight title wipes, the detail card cross-fades and a tinted arc follows. Page scroll drives it (pinned).
+ * the two-weight title wipes and the detail card cross-fades. Page scroll drives it (pinned).
  * Changes for this site: project fields instead of dishes, no embedded font (CSP blocks data: fonts), site colour
  * tokens instead of --color-* (not emitted by Tailwind v4 @theme inline), no loop (it would trap the page scroll),
  * no likes / play / order / search / menu, an optional header slot, translated labels.
@@ -60,9 +60,6 @@ type Props = {
   className?: string;
 };
 
-const ORBIT_X = 299;
-const ORBIT_Y = -450;
-const ORBIT_R = 650;
 const SWING = 50;
 const ITEM = 118;
 const VISIBLE = 4;
@@ -75,7 +72,6 @@ const CSS =
   ".dsh-root:focus-visible{outline:2px solid var(--chart-1);outline-offset:-4px}" +
   ".dsh-header{position:absolute;left:0;right:0;top:0;z-index:2}" +
   ".dsh-canvas{position:absolute;left:50%;top:54%;width:960px;height:520px;transform:translate(-50%,-50%) scale(var(--dsh-s,1));transform-origin:50% 50%}" +
-  ".dsh-arc{position:absolute;left:0;top:0;width:960px;height:520px;overflow:visible;pointer-events:none}" +
   ".dsh-btn{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;cursor:pointer}" +
   ".dsh-btn:focus-visible{outline:2px solid var(--chart-1);outline-offset:3px;border-radius:10px}" +
   ".dsh-pager{position:absolute;left:70px;top:158px;display:flex;flex-direction:column;align-items:center}" +
@@ -127,7 +123,6 @@ const CSS =
   ".dsh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   "@container (max-width:639px){" +
   ".dsh-canvas{position:relative;left:auto;top:auto;width:100%;height:auto;transform:none;display:flex;flex-direction:column;align-items:center;padding:110px 16px 18px}" +
-  ".dsh-arc{width:200%;height:auto;left:-60%;top:40px}" +
   ".dsh-pager{left:14px;top:248px}" +
   ".dsh-plates{position:relative;left:auto;top:auto;width:min(46vw,26svh);height:min(46vw,26svh)}" +
   ".dsh-orbit>img{width:100%;height:100%}" +
@@ -156,8 +151,6 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
   const orbits = useRef<(HTMLDivElement | null)[]>([]);
   const heads = useRef<(HTMLDivElement | null)[]>([]);
   const bodies = useRef<(HTMLDivElement | null)[]>([]);
-  const arcRef = useRef<SVGPathElement | null>(null);
-  const arc = useRef({ a0: 0, a1: 0 });
   const shown = useRef(-1);
   const dirRef = useRef<1 | -1>(1);
   const tlRef = useRef<gsap.core.Timeline | null>(null);
@@ -198,9 +191,6 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
         body: bodies.current[i],
       };
     };
-    const drawArc = () => arcRef.current?.setAttribute("d", arcPath(arc.current.a0, arc.current.a1, ORBIT_X, ORBIT_Y, ORBIT_R, 118));
-    const rest = arcRest(to);
-    const tint = items[to]?.accent ?? "transparent";
     if (tlRef.current) tlRef.current.progress(1).kill();
     const b = parts(to);
     if (from === -1 || from === to || from >= n || reducedRef.current) {
@@ -211,10 +201,6 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
         }
       gsap.set([b.orbit, b.head, b.body, b.eye], { autoAlpha: 1, rotation: 0, y: 0 });
       gsap.set([b.t1, b.t2], { clipPath: SHOW });
-      arc.current.a0 = rest[0];
-      arc.current.a1 = rest[1];
-      drawArc();
-      if (arcRef.current) gsap.set(arcRef.current, { fill: tint });
       shown.current = to;
       return;
     }
@@ -235,12 +221,6 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
       .fromTo(b.t2, { clipPath: HIDE_2 }, { clipPath: SHOW, duration: 0.7, ease: "power3.out" }, 0.62);
     tl.to(a.body, { autoAlpha: 0, y: -6, duration: 0.3, ease: "power1.in" }, 0.05).set(b.body, { autoAlpha: 1, y: 0 }, 0.4);
     if (b.body) tl.fromTo(b.body.children, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power2.out" }, 0.4);
-    tl.to(arc.current, { a0: ARC_SWEEP[0], a1: ARC_SWEEP[1], duration: 0.6, ease: "power2.inOut", onUpdate: drawArc }, 0).to(
-      arc.current,
-      { a0: rest[0], a1: rest[1], duration: 0.85, ease: "power3.out", onUpdate: drawArc },
-      0.6,
-    );
-    if (arcRef.current) tl.to(arcRef.current, { fill: tint, duration: 1.1, ease: "power1.inOut" }, 0.1);
     shown.current = to;
   }, [index, n, items]);
 
@@ -339,10 +319,6 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
         {header && <div className="dsh-header">{header}</div>}
 
         <div className="dsh-canvas">
-          <svg className="dsh-arc" viewBox="0 0 960 520" aria-hidden="true">
-            <path ref={arcRef} style={{ opacity: 0.34 }} />
-          </svg>
-
           <div className="dsh-pager" role="tablist" aria-label={labels.choose}>
             {items.map((d, i) => (
               <button

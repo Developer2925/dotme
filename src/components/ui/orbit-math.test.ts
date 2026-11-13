@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arcPath, fitSize, scrollSteps, segmentFor, SCROLL_PER_ITEM, stepDirection, stripStart, trackHeight, wrapIndex } from "./orbit-math";
+import { fitSize, scrollSteps, segmentFor, SCROLL_PER_ITEM, stepDirection, stripStart, trackHeight, wrapIndex } from "./orbit-math";
 
 describe("orbit math", () => {
   it("wrapIndex wraps both ways", () => {
@@ -28,11 +28,6 @@ describe("orbit math", () => {
   it("fitSize caps at max and shrinks long lines", () => {
     expect(fitSize(3, 56, 330, 0.56)).toBe(56);
     expect(fitSize(30, 56, 330, 0.56)).toBeCloseTo(330 / (30 * 0.56));
-  });
-  it("arcPath is a closed path", () => {
-    const d = arcPath(40, 100, 0, 0, 100, 10, 4);
-    expect(d.startsWith("M")).toBe(true);
-    expect(d.endsWith("Z")).toBe(true);
   });
 
   it("trackHeight: one stage plus one stretch of scroll per item change", () => {
