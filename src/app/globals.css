@@ -130,6 +130,17 @@
   html.has-custom-cursor * {
     cursor: none;
   }
+  /* a modal <dialog> sits in the browser's top layer, above the custom cursor: use the native one inside it */
+  html.has-custom-cursor dialog[open],
+  html.has-custom-cursor dialog[open]::backdrop {
+    cursor: zoom-out;
+  }
+  html.has-custom-cursor dialog[open] :is(figure, img) {
+    cursor: default;
+  }
+  html.has-custom-cursor dialog[open] :is(button, a) {
+    cursor: pointer;
+  }
   html.has-custom-cursor :is(input, textarea, select, [contenteditable]) {
     cursor: text;
   }

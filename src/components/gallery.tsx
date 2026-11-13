@@ -32,7 +32,7 @@ export function Gallery({ images, closeLabel }: { images: Img[]; closeLabel: str
         ref={dialog}
         onClose={() => setOpen(null)}
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
-        className="m-auto max-h-[90svh] max-w-[min(92vw,1600px)] rounded-2xl bg-transparent p-0 backdrop:bg-black/70"
+        className="m-auto max-h-[90svh] max-w-[min(92vw,1600px)] rounded-2xl bg-transparent p-0 outline-none backdrop:bg-black/70"
       >
         {open && (
           <figure className="relative">
