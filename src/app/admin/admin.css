@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/* match the site: coral accent on charcoal */
+:root,
+.dark {
+  --accent: #f26a4b;
+  --accent-foreground: #141414;
+}
