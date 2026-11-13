@@ -1,8 +1,8 @@
 import claudeCode from "thesvg/claude-code";
-import docker from "thesvg/docker";
 import figma from "thesvg/figma";
 import github from "thesvg/github";
 import googleCloud from "thesvg/googlecloud";
+import mysql from "thesvg/mysql";
 import mcp from "thesvg/model-context-protocol";
 import nextjs from "thesvg/nextdotjs";
 import python from "thesvg/python";
@@ -19,8 +19,8 @@ const TOOLS = [
   { label: "Next.js", icon: nextjs },
   { label: "TypeScript", icon: typescript },
   { label: "Python", icon: python },
-  { label: "Cloud Run", icon: googleCloud },
-  { label: "Docker", icon: docker },
+  { label: "Vertex AI", icon: googleCloud },
+  { label: "MySQL", icon: mysql },
 ];
 
 // server-side: SVG strings become CSS mask data URIs, so icons take the text colour and no HTML is injected

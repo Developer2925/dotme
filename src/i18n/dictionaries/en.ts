@@ -1,7 +1,7 @@
 const en = {
   meta: {
-    title: "Om Dhakulkar — Software Engineer",
-    description: "Portfolio of Om Dhakulkar: enterprise systems, AI tooling and web apps.",
+    title: "Om Dhakulkar — Bilingual System Engineer",
+    description: "Portfolio of Om Dhakulkar, bilingual system engineer at 医療法人さくら会: enterprise systems, AI tooling with Claude, web apps.",
   },
   nav: {
     home: "Home",
@@ -27,12 +27,12 @@ const en = {
     contact: "Contact",
   },
   hero: {
-    eyebrow: "Software Engineer · さくら会",
+    eyebrow: "Bilingual System Engineer · 医療法人さくら会",
     ctaWork: "See my work",
     ctaContact: "Get in touch",
     avatarAlt: "Illustrated avatar of Om holding a laptop",
     greeting: "Hi, I'm Om.",
-    role: "Software engineer building enterprise systems and AI tools.",
+    role: "Bilingual (EN/JA) system engineer in Nagoya, building enterprise systems and AI tools with Claude.",
   },
   skip: "Skip to content",
 };

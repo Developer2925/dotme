@@ -2,8 +2,8 @@ import type { Dictionary } from "./en";
 
 const ja: Dictionary = {
   meta: {
-    title: "Om Dhakulkar — ソフトウェアエンジニア",
-    description: "Om Dhakulkar のポートフォリオ：業務システム、AI ツール、Web アプリ。",
+    title: "Om Dhakulkar — バイリンガル システムエンジニア",
+    description: "医療法人さくら会のバイリンガル システムエンジニア、Om Dhakulkar のポートフォリオ：業務システム、Claude を使った AI ツール、Web アプリ。",
   },
   nav: {
     home: "ホーム",
@@ -29,12 +29,12 @@ const ja: Dictionary = {
     contact: "お問い合わせ",
   },
   hero: {
-    eyebrow: "ソフトウェアエンジニア · さくら会",
+    eyebrow: "バイリンガル システムエンジニア · 医療法人さくら会",
     ctaWork: "制作実績を見る",
     ctaContact: "お問い合わせ",
     avatarAlt: "ノートパソコンを持つ Om のイラスト",
     greeting: "こんにちは、Om です。",
-    role: "業務システムと AI ツールをつくるソフトウェアエンジニア。",
+    role: "名古屋で、Claude を活用した業務システムと AI ツールをつくるバイリンガル（英・日）システムエンジニア。",
   },
   skip: "本文へスキップ",
 };
