@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/admin/require-admin";
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import { getContentStore } from "@/lib/content/runtime";
 import { RollbackButton } from "./rollback-button";
 
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 const jst = (d: Date) => d.toLocaleString("en-GB", { timeZone: "Asia/Tokyo" });
 
 export default async function Versions() {
-  await requireAdmin();
+  await requireAdminPage();
   const list = (await (await getContentStore())?.versions()) ?? [];
   return (
     <div className="space-y-4">

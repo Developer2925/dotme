@@ -16,3 +16,9 @@ export async function isAdmin(): Promise<boolean> {
     () => false,
   );
 }
+
+/** For admin pages: layouts and pages render in parallel, so each page redirects on its own. */
+export async function requireAdminPage(): Promise<AdminIdentity> {
+  const { redirect } = await import("next/navigation");
+  return requireAdmin().catch(() => redirect("/admin/login"));
+}

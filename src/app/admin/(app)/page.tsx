@@ -1,6 +1,6 @@
 import { ICON_KEYS } from "@/content/icon-keys";
 import { seed } from "@/content/seed";
-import { requireAdmin } from "@/lib/admin/require-admin";
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import { getContentStore } from "@/lib/content/runtime";
 import { draftContent } from "@/lib/content/schema";
 import { Editor } from "./editor/editor";
@@ -8,7 +8,7 @@ import { Editor } from "./editor/editor";
 export const dynamic = "force-dynamic";
 
 export default async function ContentPage() {
-  await requireAdmin();
+  await requireAdminPage();
   const store = await getContentStore();
   if (!store) return <p>Content storage is not configured (MONGODB_URI).</p>;
   const published = (await store.latest()) ?? seed;

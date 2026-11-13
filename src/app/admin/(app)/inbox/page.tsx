@@ -1,5 +1,5 @@
 import { Button, Input, Label, TextField } from "../../ui";
-import { requireAdmin } from "@/lib/admin/require-admin";
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import { RETENTION, listMessages } from "@/lib/inbox";
 import { getDb } from "@/lib/mongo";
 import { purge, removeMessage, toggleRead } from "./actions";
@@ -7,7 +7,7 @@ import { purge, removeMessage, toggleRead } from "./actions";
 export const dynamic = "force-dynamic";
 
 export default async function Inbox() {
-  await requireAdmin();
+  await requireAdminPage();
   const db = getDb();
   if (!db) return <p>Messages need MongoDB (MONGODB_URI).</p>;
   const list = await listMessages(await db);

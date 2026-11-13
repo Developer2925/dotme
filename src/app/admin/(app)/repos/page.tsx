@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/admin/require-admin";
+import { requireAdminPage } from "@/lib/admin/require-admin";
 import { getRepoStore } from "@/lib/repos/store";
 import { AddRepoForm } from "./add-repo-form";
 import { RepoRow } from "./repo-row";
@@ -6,7 +6,7 @@ import { RepoRow } from "./repo-row";
 export const dynamic = "force-dynamic";
 
 export default async function Repos() {
-  await requireAdmin();
+  await requireAdminPage();
   const list = (await (await getRepoStore())?.list()) ?? [];
   const ready = !!process.env.GITHUB_TOKEN && !!process.env.ADMIN_GITHUB_ID;
   return (
