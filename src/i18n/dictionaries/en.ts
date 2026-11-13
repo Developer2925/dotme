@@ -125,6 +125,8 @@ const en = {
     name: "Name",
     email: "Email",
     message: "Message",
+    namePlaceholder: "e.g. Taro Yamada",
+    emailPlaceholder: "you@example.com",
     messageHint: "10–4000 characters",
     send: "Send message",
     sending: "Sending…",

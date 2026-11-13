@@ -127,6 +127,8 @@ const ja: Dictionary = {
     name: "お名前",
     email: "メールアドレス",
     message: "メッセージ",
+    namePlaceholder: "例：山田 太郎",
+    emailPlaceholder: "you@example.com",
     messageHint: "10〜4000 文字",
     send: "送信する",
     sending: "送信中…",

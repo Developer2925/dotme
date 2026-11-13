@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { LIMITS } from "@/lib/contact-limits";
@@ -9,7 +9,49 @@ type Status = "idle" | "sending" | "sent" | "error";
 type Field = "name" | "email" | "message";
 
 const field =
-  "mt-2 w-full rounded-xl border bg-background px-4 py-3 text-base outline-none transition-colors duration-150 placeholder:text-muted-foreground/60 focus-visible:border-coral aria-[invalid=true]:border-destructive";
+  "peer w-full rounded-xl border bg-background px-4 py-3 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-transparent focus:placeholder:text-muted-foreground/60 focus-visible:border-coral focus-visible:ring-2 focus-visible:ring-coral aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive";
+
+// Label rests inside the empty field like a placeholder; on focus or once filled it moves onto the top border.
+// Only transform animates. The two-tone background notches the border: card above the line, field below.
+// class names are written out in full so Tailwind's scanner sees them
+const floating = [
+  "pointer-events-none absolute left-3 top-3 origin-left rounded px-1 leading-6 text-muted-foreground",
+  "transition-[transform,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+  "peer-focus:-translate-y-6 peer-focus:scale-[0.8] peer-focus:text-coral",
+  "peer-focus:bg-[linear-gradient(to_bottom,var(--color-card)_50%,var(--color-background)_50%)]",
+  "peer-[:not(:placeholder-shown)]:-translate-y-6 peer-[:not(:placeholder-shown)]:scale-[0.8]",
+  "peer-[:not(:placeholder-shown)]:bg-[linear-gradient(to_bottom,var(--color-card)_50%,var(--color-background)_50%)]",
+  "peer-aria-[invalid=true]:text-destructive",
+].join(" ");
+
+type FloatProps = {
+  label: string;
+  error?: string;
+  multiline?: boolean;
+} & React.InputHTMLAttributes<HTMLInputElement> &
+  React.TextareaHTMLAttributes<HTMLTextAreaElement>;
+
+function FloatField({ label, error, multiline, className = "", ...rest }: FloatProps) {
+  const id = useId();
+  const errId = `${id}-err`;
+  const props = {
+    id,
+    "aria-invalid": !!error,
+    "aria-describedby": error ? errId : undefined,
+    className: `${field} ${className}`,
+    ...rest,
+    placeholder: rest.placeholder || " ", // :placeholder-shown needs a placeholder to exist
+  };
+  return (
+    <div className="relative">
+      {multiline ? <textarea {...(props as React.TextareaHTMLAttributes<HTMLTextAreaElement>)} /> : <input {...(props as React.InputHTMLAttributes<HTMLInputElement>)} />}
+      <label htmlFor={id} className={floating}>
+        {label}
+      </label>
+      {error && <Err id={errId}>{error}</Err>}
+    </div>
+  );
+}
 
 export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: Locale }) {
   const [status, setStatus] = useState<Status>("idle");
@@ -82,51 +124,39 @@ export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: L
         </label>
       </div>
 
-      <label className="block">
-        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{t.name}</span>
-        <input
+      <div className="space-y-6 pt-2">
+        <FloatField
+          label={t.name}
           name="name"
           required
           maxLength={LIMITS.name}
           autoComplete="name"
-          aria-invalid={bad.includes("name")}
-          aria-describedby={bad.includes("name") ? "err-name" : undefined}
-          className={field}
+          placeholder={t.namePlaceholder}
+          error={bad.includes("name") ? fieldError.name : undefined}
         />
-        {bad.includes("name") && <Err id="err-name">{fieldError.name}</Err>}
-      </label>
-
-      <label className="mt-5 block">
-        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{t.email}</span>
-        <input
+        <FloatField
+          label={t.email}
           name="email"
           type="email"
           required
           maxLength={LIMITS.email}
           autoComplete="email"
           inputMode="email"
-          aria-invalid={bad.includes("email")}
-          aria-describedby={bad.includes("email") ? "err-email" : undefined}
-          className={field}
+          placeholder={t.emailPlaceholder}
+          error={bad.includes("email") ? fieldError.email : undefined}
         />
-        {bad.includes("email") && <Err id="err-email">{fieldError.email}</Err>}
-      </label>
-
-      <label className="mt-5 block">
-        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          {t.message} <span className="normal-case tracking-normal opacity-70">· {t.messageHint}</span>
-        </span>
-        <textarea
+        <FloatField
+          label={t.message}
           name="message"
+          multiline
           required
           rows={6}
           maxLength={LIMITS.message}
-          aria-invalid={bad.includes("message")}
-          aria-describedby={bad.includes("message") ? "err-message" : undefined}
-          className={`${field} resize-y`}
+          placeholder={t.messageHint}
+          className="resize-y"
+          error={bad.includes("message") ? fieldError.message : undefined}
         />
-        {bad.includes("message") && <Err id="err-message">{fieldError.message}</Err>}
-      </label>
+      </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-4">
         <button
