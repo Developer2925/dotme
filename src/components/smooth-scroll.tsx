@@ -8,10 +8,11 @@ import "locomotive-scroll/dist/locomotive-scroll.css";
 type Instance = { destroy(): void; scrollTo(target: HTMLElement | number, options?: { immediate?: boolean; force?: boolean }): void };
 let current: Instance | null = null;
 
-/** Jump without the smooth glide (used under a view transition). Falls back to native scroll before Lenis loads. */
-export function scrollInstant(el: HTMLElement) {
-  if (current) current.scrollTo(el, { immediate: true, force: true });
-  else el.scrollIntoView({ behavior: "instant", block: "start" });
+/** Jump without the smooth glide (section jumps, scrubbing). Falls back to native scroll before Lenis loads. */
+export function scrollInstant(target: HTMLElement | number) {
+  if (current) current.scrollTo(target, { immediate: true, force: true });
+  else if (typeof target === "number") scrollTo({ top: target, behavior: "instant" });
+  else target.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
 /** prevent: CSS selector whose elements (and their children) keep native scrolling, e.g. dialogs and listboxes. */

@@ -5,6 +5,7 @@ const ja: Dictionary = {
     title: "Om Dhakulkar — バイリンガル システムエンジニア",
     description: "医療法人さくら会のバイリンガル システムエンジニア、Om Dhakulkar のポートフォリオ：業務システム、Claude を使った AI ツール、Web アプリ。",
   },
+  chapters: "チャプター",
   nav: {
     home: "ホーム",
     about: "自己紹介",

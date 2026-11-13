@@ -55,7 +55,8 @@ export default async function LocaleLayout({ children, params }: Props) {
       suppressHydrationWarning
       className={`${inter.variable} ${playfair.variable} ${jetbrains.variable}`}
     >
-      <body>
+      {/* extensions (e.g. ColorZilla) add attributes to <body> before React hydrates */}
+      <body suppressHydrationWarning>
         <ThemeProvider>
           <a
             href="#main"

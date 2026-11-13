@@ -3,6 +3,7 @@ import { Hero } from "@/components/hero/hero";
 import { About } from "@/components/sections/about";
 import { Education } from "@/components/sections/education";
 import { Experience } from "@/components/sections/experience";
+import { ChapterScrubber } from "@/components/chapter-scrubber";
 import { Pet } from "@/components/pet/pet";
 import { Activity } from "@/components/sections/activity";
 import { Contact } from "@/components/sections/contact";
@@ -95,6 +96,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <StackSection id="contact" label={s.contact}>
         <Contact t={t.contact} title={s.contact} locale={locale} email={c.contact.email} socials={resolveSocials(c)} details={details("contact")} />
       </StackSection>
+      <ChapterScrubber labels={t.nav} title={t.chapters} />
       <Pet t={t.pet} nav={t.nav} />
     </div>
   );

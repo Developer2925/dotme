@@ -3,6 +3,7 @@ const en = {
     title: "Om Dhakulkar — Bilingual System Engineer",
     description: "Portfolio of Om Dhakulkar, bilingual system engineer at 医療法人さくら会: enterprise systems, AI tooling with Claude, web apps.",
   },
+  chapters: "Chapters",
   nav: {
     home: "Home",
     about: "About",
