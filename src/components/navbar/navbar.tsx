@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -62,12 +61,34 @@ const pressable =
 
 function LocaleSwitch({ locale, toggles }: { locale: Locale; toggles: Dictionary["toggles"] }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [shown, setShown] = useState(locale); // moves the thumb at once; the route follows
+  useEffect(() => setShown(locale), [locale]);
   const other: Locale = locale === "en" ? "ja" : "en";
   const href = pathname.replace(/^\/(en|ja)(?=\/|$)/, `/${other}`);
+  const label = (on: boolean) => `relative z-10 px-3 text-center transition-colors duration-200 ${on ? "text-background" : "text-foreground/70"}`;
   return (
-    <Link href={href} hrefLang={other} prefetch={false} aria-label={`${toggles.language}: ${toggles.languageLabel}`} className={`${pressable} font-mono`}>
-      {toggles.language}
-    </Link>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={shown === "ja"}
+      aria-label={`${toggles.language}: ${toggles.languageLabel}`}
+      onClick={() => {
+        setShown(other);
+        router.push(href);
+      }}
+      className="relative grid h-9 grid-cols-2 items-center rounded-full bg-foreground/10 p-0.5 text-xs font-medium transition-transform duration-150 ease-out active:scale-[0.97]"
+    >
+      <span
+        aria-hidden
+        className="absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+        style={{ transform: shown === "ja" ? "translateX(100%)" : "none" }}
+      />
+      <span className={label(shown === "en")}>EN</span>
+      <span lang="ja" className={label(shown === "ja")}>
+        日本語
+      </span>
+    </button>
   );
 }
 
