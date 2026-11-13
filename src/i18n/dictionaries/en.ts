@@ -104,6 +104,8 @@ const en = {
     privateRepo: "Private repository",
   },
   caseStudy: {
+    gallery: "Screens",
+    close: "Close",
     back: "All projects",
     open: "View case study",
     overview: "Overview",

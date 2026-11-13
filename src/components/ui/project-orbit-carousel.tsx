@@ -33,6 +33,10 @@ export type OrbitItem = {
   meta: string;
   description: string;
   tags: string[];
+  /** Small image for the strip; falls back to `image`. */
+  thumb?: string;
+  /** A real screenshot: shown as a cropped landscape card instead of the transparent preview card. */
+  photo?: boolean;
   /** Arc + badge colour (hex or rgb()). */
   accent: string;
   /** Case-study page for this item. */
@@ -83,6 +87,7 @@ const CSS =
   ".dsh-orbit{position:absolute;inset:0;transform-origin:69% -217%;visibility:hidden;will-change:transform}" +
   ".dsh-orbit>img{display:block;width:245px;height:245px;max-width:none;object-fit:contain;user-select:none;-webkit-user-drag:none;" +
   "filter:drop-shadow(0 16px 22px rgba(0,0,0,.25)) drop-shadow(0 3px 5px rgba(0,0,0,.12))}" +
+  ".dsh-orbit>img.dsh-photo{height:170px;margin-top:38px;object-fit:cover;border-radius:18px;filter:none;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}" +
   ".dsh-head{position:absolute;left:388px;top:96px;width:330px;height:150px}" +
   ".dsh-hd{position:absolute;inset:0;visibility:hidden}" +
   ".dsh-eye{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--chart-1);margin:0 0 4px 2px}" +
@@ -119,6 +124,7 @@ const CSS =
   ".dsh-th .dsh-btn[aria-current]{background:color-mix(in oklab,var(--card) 80%,transparent);box-shadow:0 10px 24px -16px rgba(0,0,0,.35)}" +
   ".dsh-th img{width:56px;height:56px;max-width:none;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));transition:transform .45s}" +
   ".dsh-th .dsh-btn[aria-current] img{transform:scale(1.06)}" +
+  ".dsh-th img.dsh-photo{width:64px;height:42px;margin-top:7px;object-fit:cover;border-radius:8px;filter:none}" +
   ".dsh-th span{font-size:10px;line-height:1.25;text-align:center;font-weight:500;color:color-mix(in oklab,var(--foreground) 78%,transparent);max-width:78px}" +
   ".dsh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   "@container (max-width:639px){" +
@@ -126,6 +132,7 @@ const CSS =
   ".dsh-pager{left:14px;top:248px}" +
   ".dsh-plates{position:relative;left:auto;top:auto;width:min(46vw,26svh);height:min(46vw,26svh)}" +
   ".dsh-orbit>img{width:100%;height:100%}" +
+  ".dsh-orbit>img.dsh-photo{height:72%;margin-top:14%}" +
   ".dsh-head{position:relative;left:auto;top:auto;width:100%;height:118px;margin-top:8px}" +
   ".dsh-hd{text-align:center;transform:scale(.78);transform-origin:50% 0}" +
   ".dsh-card{position:relative;left:auto;top:auto;width:100%;max-width:420px;margin-top:6px}" +
@@ -340,7 +347,7 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
             {items.map((d, i) => (
               <div key={d.label} ref={(el) => void (orbits.current[i] = el)} className="dsh-orbit" aria-hidden={i !== index}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- inline SVG data URIs, nothing for next/image to optimise */}
-                <img src={d.image} alt={d.alt} width={245} height={245} draggable={false} />
+                <img src={d.image} alt={d.alt} width={245} height={245} draggable={false} className={d.photo ? "dsh-photo" : undefined} />
               </div>
             ))}
           </div>
@@ -412,7 +419,7 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
                   <div key={d.label} className="dsh-th">
                     <button type="button" className="dsh-btn" aria-current={i === index ? "true" : undefined} onClick={() => go(i)}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- same data URI as the plate */}
-                      <img src={d.image} alt="" width={56} height={56} draggable={false} />
+                      <img src={d.thumb ?? d.image} alt="" width={56} height={56} draggable={false} className={d.photo ? "dsh-photo" : undefined} />
                       <span>{d.label}</span>
                     </button>
                   </div>

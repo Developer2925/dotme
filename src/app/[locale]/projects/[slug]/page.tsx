@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Details } from "@/components/details";
+import { Gallery } from "@/components/gallery";
 import { TransitionLink } from "@/components/transition/transition-provider";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -54,6 +55,17 @@ export default async function CaseStudy({ params }: Props) {
       </p>
       <h1 className="mt-4 font-serif text-5xl leading-[1.05] tracking-tight md:text-7xl">{project.title}</h1>
       <p className="mt-6 max-w-2xl text-xl text-muted-foreground">{pick(project.summary, locale)}</p>
+      {project.cover && (
+        // eslint-disable-next-line @next/next/no-img-element -- already resized WebP from /media
+        <img
+          src={`/media/${project.cover.id}`}
+          alt={pick(project.cover.alt, locale) || project.title}
+          width={project.cover.w}
+          height={project.cover.h}
+          fetchPriority="high"
+          className="mt-10 aspect-[16/10] w-full rounded-2xl border object-cover"
+        />
+      )}
 
       <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border">
         {facts.map(([k, v]) => (
@@ -80,9 +92,27 @@ export default async function CaseStudy({ params }: Props) {
         </ul>
       </section>
 
+      {project.gallery.length > 0 && (
+        <section className="mt-12">
+          <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{c.gallery}</h2>
+          <Gallery
+            closeLabel={c.close}
+            images={project.gallery.map((g) => ({
+              src: `/media/${g.id}`,
+              thumb: `/media/${g.id}?s=thumb`,
+              alt: pick(g.alt, locale) || project.title,
+              w: g.w,
+              h: g.h,
+            }))}
+          />
+        </section>
+      )}
+
       <Details fields={resolveFields(project.custom, locale)} className="mt-12" />
 
-      <p className="mt-12 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">{c.notes}</p>
+      {!project.cover && project.gallery.length === 0 && (
+        <p className="mt-12 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">{c.notes}</p>
+      )}
 
       <TransitionLink
         href={`/${locale}/projects/${next.slug}`}

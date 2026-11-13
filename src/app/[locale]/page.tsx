@@ -51,8 +51,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           title: p.lines[0],
           subtitle: p.lines[1],
           label: p.title,
-          image: preview(accent), // empty preview card until a screenshot is uploaded (phase 9)
-          alt: "", // decorative placeholder; the title is the heading next to it
+          // uploaded cover, else the empty preview card (decorative: the title is the heading next to it)
+          image: p.cover ? `/media/${p.cover.id}` : preview(accent),
+          thumb: p.cover ? `/media/${p.cover.id}?s=thumb` : undefined,
+          photo: !!p.cover,
+          alt: p.cover ? pick(p.cover.alt, locale) || p.title : "",
           eyebrow: `${n} · ${p.year}`,
           badge: n,
           heading: pick(p.summary, locale),

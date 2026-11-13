@@ -106,6 +106,8 @@ const ja: Dictionary = {
     privateRepo: "非公開リポジトリ",
   },
   caseStudy: {
+    gallery: "画面",
+    close: "閉じる",
     back: "プロジェクト一覧",
     open: "詳細を見る",
     overview: "概要",
