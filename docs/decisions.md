@@ -71,3 +71,22 @@
 - Owner decision recorded for phase 8: tracked GitHub repos are limited to the personal account `Developer2925`; no other accounts or orgs.
 
 **Security audit (inline, phase 5 diff).** No new dependencies; `npm audit`: 0. No user input reaches the component: sprite paths and tip keys are constants/typed, CSS custom properties are static strings, no HTML sinks. `pet:happy` is a same-origin DOM event with no privilege. Confirmed findings: none. Not covered: reduced-motion path (code-reviewed only), Safari/Firefox rendering of `translate:` and `clamp()` calc (supported in current versions, not run).
+
+## 2026-11-13 — Phase 6 (contact form, API, footer) and two UI fixes
+
+**Decisions**
+- `POST /api/contact` (Node runtime) → `handleContact` (pure, tested) → `ContactStore`. Order: origin → zod validation → honeypot → rate limit → save, so invalid requests never touch the database or burn a visitor's quota.
+- Validation: strict zod schema (unknown keys rejected, values must be strings: operator objects like `{"$gt":""}` are rejected and tested), control characters stripped, email lower-cased, caps 80 / 254 / 10–4000. 400 names only the failing fields.
+- Abuse controls: hidden honeypot (odd field name so autofill ignores it; bots get the same 200 as people), 5 messages per visitor per hour, plus a global 60/hour cap because `x-forwarded-for` is only trustworthy behind the host's proxy, body capped at 16 KB (checked on Content-Length and while streaming), JSON content type required, cross-origin browser posts rejected (403). No CAPTCHA.
+- Privacy: the IP is never stored, only an HMAC-SHA256 (keyed with `CONTACT_HASH_SECRET`) truncated to 128 bits, used for the rate limit. Rate-limit documents expire via a Mongo TTL index.
+- Fails closed: no `MONGODB_URI` in production → 503 (never an in-memory fallback); missing hash secret → 503; any store error → 503 with no driver details (tested: connection strings never reach the response or logs, only the error name).
+- `next dev` without a URI uses an in-memory store so the form can be tried before Atlas exists.
+- Contact section: email row (`omdhakulkar2925@gmail.com`, published at the owner's request), GitHub / LinkedIn / Instagram, a footer with the same links, and back-to-top. The form fires `pet:happy` on success.
+- Fixed: project titles lost the bottom of descenders (p, g, y, J) because the wipe animation's `clip-path` crops to the title box and `line-height: 1` leaves no room; the box now has `.25em` padding below the baseline with a matching negative margin. Checked "Graph", "Type", "Inventory" at desktop; all 12 titles fit horizontally at 375 px and 1633 px.
+- Fixed: the contribution tooltip was cropped at the first row and the first/last columns because it sat inside the horizontally scrolling container. It now lives outside the scroller and is nudged sideways to stay inside the card (checked on first, last, top-row and last-column cells).
+- Fixed: a section's pet tip now closes when you leave that section.
+
+**Security audit (inline, phase 6 diff).** New deps `zod@4.6.7`, `axios@1.21.1`, `mongodb@7.9.0`: permissive licences, no install scripts, `npm audit`: 0. This is the first public unauthenticated write endpoint.
+- Confirmed findings: none.
+- Reviewed: NoSQL operator injection (typed strings only, tested), oversized/streamed bodies (tested), CSRF-style cross-origin posts (tested), IP exposure (hash only, tested), error leakage (tested), rate-limit bypass by header spoofing (global cap, tested), rate-limit race (single atomic upsert in the Mongo store), stored data rendered nowhere as HTML.
+- Not covered / needs validation: (1) the Mongo store has only run against the in-memory double; 5 integration tests in `contact-mongo.test.ts` run when `MONGODB_TEST_URI` is set; (2) `x-forwarded-for` behaviour on the real host; (3) no email notification and no auto-deletion of messages (retention is manual until the phase 8 manager); (4) no CAPTCHA, so a determined human can still send up to 5 messages per hour per IP; (5) publishing the email invites address harvesting by scrapers.

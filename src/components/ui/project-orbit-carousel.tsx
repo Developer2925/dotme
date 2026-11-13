@@ -91,7 +91,9 @@ const CSS =
   ".dsh-head{position:absolute;left:388px;top:96px;width:330px;height:150px}" +
   ".dsh-hd{position:absolute;inset:0;visibility:hidden}" +
   ".dsh-eye{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--chart-1);margin:0 0 4px 2px}" +
-  ".dsh-t1,.dsh-t2{display:block;white-space:nowrap;line-height:1;margin:0}" +
+  // The wipe animation clips to the title's box. line-height:1 leaves no room for descenders (p, g, y, J), so the box
+  // gets .25em of padding below the baseline and the same negative margin: glyphs stay inside the clip, layout is unchanged.
+  ".dsh-t1,.dsh-t2{display:block;white-space:nowrap;line-height:1;margin:0;padding-bottom:.25em;margin-bottom:-.25em}" +
   ".dsh-t1{font-weight:200;letter-spacing:-.015em;margin-top:6px}" +
   ".dsh-t2{font-family:var(--font-serif);font-weight:600;letter-spacing:-.02em;margin-top:6px;color:color-mix(in oklab,var(--foreground) 92%,transparent)}" +
   ".dsh-card{position:absolute;left:722px;top:112px;width:223px;padding:18px 20px 20px;border-radius:20px;" +

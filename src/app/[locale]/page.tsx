@@ -5,6 +5,7 @@ import { Education } from "@/components/sections/education";
 import { Experience } from "@/components/sections/experience";
 import { Pet } from "@/components/pet/pet";
 import { Activity } from "@/components/sections/activity";
+import { Contact } from "@/components/sections/contact";
 import { Projects } from "@/components/sections/projects";
 import { Skills } from "@/components/sections/skills";
 import { StackSection } from "@/components/stack-section";
@@ -83,11 +84,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <StackSection id="education" label={s.education}>
         <Education steps={steps} title={s.education} kicker={t.educationKicker} />
       </StackSection>
-      {/* phase 6 */}
       <StackSection id="contact" label={s.contact}>
-        <div className="mx-auto min-h-svh max-w-7xl px-6 py-28 md:px-12">
-          <h2 className="font-serif text-4xl tracking-tight md:text-6xl">{s.contact}</h2>
-        </div>
+        <Contact t={t.contact} title={s.contact} locale={locale} />
       </StackSection>
       <Pet t={t.pet} nav={t.nav} />
     </div>

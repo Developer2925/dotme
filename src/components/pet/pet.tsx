@@ -102,7 +102,7 @@ export function Pet({ t, nav }: Props) {
     return () => {
       clearTimeout(dwell);
       clearTimeout(hideTimer);
-      setBubble((b) => (b === active ? b : null));
+      setBubble(null); // a tip belongs to its section: leaving the section closes it
     };
   }, [active, quiet, hidden, reduce]);
 

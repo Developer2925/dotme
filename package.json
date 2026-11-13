@@ -10,14 +10,17 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "axios": "^1.21.1",
     "gsap": "^3.15.1",
     "locomotive-scroll": "^5.0.2",
+    "mongodb": "^7.9.0",
     "motion": "^14.13.0",
     "next": "15.5.29",
     "next-themes": "^0.4.6",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "thesvg": "^4.0.7"
+    "thesvg": "^4.0.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

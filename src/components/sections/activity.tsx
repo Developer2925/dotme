@@ -1,7 +1,7 @@
 "use client";
 
 import { useInView } from "motion/react";
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import type { Contributions } from "@/lib/contributions";
 import { summarize } from "@/lib/contributions";
@@ -19,7 +19,11 @@ const LEVEL_BG = [
 export function Activity({ data, locale, t }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const shown = useInView(ref, { once: true, margin: "-60px" });
-  const [hover, setHover] = useState<{ i: number; x: number; y: number } | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  // cx/top: the hovered cell's centre-x and top, relative to the (non-scrolling) wrapper
+  const [hover, setHover] = useState<{ i: number; cx: number; top: number } | null>(null);
+  const [shift, setShift] = useState(0);
   const stats = useMemo(() => summarize(data.days), [data.days]);
 
   // columns = weeks starting Sunday; pad the first week so weekdays line up
@@ -34,6 +38,17 @@ export function Activity({ data, locale, t }: Props) {
   });
   const label = (n: number) => (n === 0 ? t.none : `${n} ${n === 1 ? t.one : t.many}`);
   const hovered = hover ? cells[hover.i] : null;
+
+  // keep the tooltip inside the card: nudge it sideways when its centred position would cross either edge
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    const tip = tipRef.current;
+    if (!hover || !wrap || !tip) return;
+    const w = tip.offsetWidth;
+    const max = wrap.clientWidth;
+    const left = hover.cx - w / 2;
+    setShift(Math.max(0, -left) - Math.max(0, left + w - max));
+  }, [hover]);
 
   const tiles = [
     [t.activeDays, `${stats.activeDays}`],
@@ -60,47 +75,53 @@ export function Activity({ data, locale, t }: Props) {
         ))}
       </dl>
 
-      <div className="relative mt-8 overflow-x-auto pb-2" data-lenis-prevent-wheel>
-        <div className="w-max">
-          <div aria-hidden className="mb-1 grid gap-[3px] pl-0 font-mono text-[10px] text-muted-foreground" style={{ gridTemplateColumns: `repeat(${weeks}, 11px)` }}>
-            {months.map((m, w) => (
-              <span key={w} className="whitespace-nowrap">{m}</span>
-            ))}
-          </div>
-          <div
-            role="img"
-            aria-label={`${data.total} ${t.total}`}
-            className="grid grid-flow-col grid-rows-7 gap-[3px]"
-            onPointerLeave={() => setHover(null)}
-          >
-            {cells.map((d, i) =>
-              d ? (
-                <span
-                  key={d.date}
-                  onPointerEnter={(e) => {
-                    const r = e.currentTarget;
-                    setHover({ i, x: r.offsetLeft, y: r.offsetTop });
-                  }}
-                  style={{ transitionDelay: shown ? `${Math.floor(i / 7) * 12}ms` : "0ms" }}
-                  className={`size-[11px] rounded-[3px] transition-[opacity,transform] duration-500 ease-out hover-fine:ring-1 hover-fine:ring-foreground ${LEVEL_BG[d.level]} ${
-                    shown ? "scale-100 opacity-100" : "scale-50 opacity-0"
-                  }`}
-                />
-              ) : (
-                <span key={`pad-${i}`} className="size-[11px]" />
-              ),
-            )}
-          </div>
-          {hovered && hover && (
-            <div
-              role="status"
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs text-background"
-              style={{ left: hover.x + 5, top: hover.y + 14 }}
-            >
-              {label(hovered.count)} {t.on} {fmt.format(new Date(`${hovered.date}T00:00:00Z`))}
+      {/* the tooltip lives outside the scroller: an overflow container would crop it at the first row and the first/last columns */}
+      <div ref={wrapRef} className="relative mt-8">
+        <div className="overflow-x-auto pb-2" data-lenis-prevent-wheel>
+          <div className="w-max">
+            <div aria-hidden className="mb-1 grid gap-[3px] font-mono text-[10px] text-muted-foreground" style={{ gridTemplateColumns: `repeat(${weeks}, 11px)` }}>
+              {months.map((m, w) => (
+                <span key={w} className="whitespace-nowrap">{m}</span>
+              ))}
             </div>
-          )}
+            <div
+              role="img"
+              aria-label={`${data.total} ${t.total}`}
+              className="grid grid-flow-col grid-rows-7 gap-[3px]"
+              onPointerLeave={() => setHover(null)}
+            >
+              {cells.map((d, i) =>
+                d ? (
+                  <span
+                    key={d.date}
+                    onPointerEnter={(e) => {
+                      const c = e.currentTarget.getBoundingClientRect();
+                      const w = wrapRef.current!.getBoundingClientRect();
+                      setHover({ i, cx: c.left - w.left + c.width / 2, top: c.top - w.top });
+                    }}
+                    style={{ transitionDelay: shown ? `${Math.floor(i / 7) * 12}ms` : "0ms" }}
+                    className={`size-[11px] rounded-[3px] transition-[opacity,transform] duration-500 ease-out hover-fine:ring-1 hover-fine:ring-foreground ${LEVEL_BG[d.level]} ${
+                      shown ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                    }`}
+                  />
+                ) : (
+                  <span key={`pad-${i}`} className="size-[11px]" />
+                ),
+              )}
+            </div>
+          </div>
         </div>
+        {hovered && hover && (
+          <div
+            ref={tipRef}
+            role="status"
+            data-activity-tip
+            className="pointer-events-none absolute z-10 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs text-background"
+            style={{ left: hover.cx, top: hover.top - 6, transform: `translate(calc(-50% + ${shift}px), -100%)` }}
+          >
+            {label(hovered.count)} {t.on} {fmt.format(new Date(`${hovered.date}T00:00:00Z`))}
+          </div>
+        )}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-muted-foreground">
