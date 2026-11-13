@@ -67,7 +67,7 @@ export default async function CaseStudy({ params }: Props) {
           className={
             project.cover.h > project.cover.w
               ? "mx-auto mt-10 max-h-[80svh] w-auto rounded-[2rem] border"
-              : "mt-10 aspect-[16/10] w-full rounded-2xl border object-cover object-top"
+              : "mt-10 h-auto w-full rounded-2xl border" // natural shape: width/height attrs already reserve the space
           }
         />
       )}
