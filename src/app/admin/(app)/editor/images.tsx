@@ -132,29 +132,32 @@ export function GalleryField({ value, onChange }: { value: ImageRef[]; onChange:
       </h4>
 
       {current && (
-        <div className="space-y-4 rounded-2xl border border-separator p-4">
-          {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of a /media image */}
+        // same layout as a single image (cover): picture left, alt text and actions right
+        <div className="grid gap-4 rounded-2xl border border-separator p-4 sm:grid-cols-[12rem_1fr]">
+          {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of a /media thumbnail */}
           <img
             key={current.id}
-            src={`/media/${current.id}`}
+            src={`/media/${current.id}?s=thumb`}
             alt=""
             width={current.w}
             height={current.h}
-            className="h-72 w-full rounded-xl bg-surface object-contain sm:h-80"
+            className="aspect-[16/10] w-full rounded-xl border border-separator bg-surface object-contain"
           />
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="mr-auto text-sm text-muted" aria-live="polite">
-              Screenshot {index + 1} of {value.length}
-            </p>
-            <Button size="sm" variant="ghost" isDisabled={index === 0} onPress={() => move(-1)}>
-              ← Earlier
-            </Button>
-            <Button size="sm" variant="ghost" isDisabled={index === value.length - 1} onPress={() => move(1)}>
-              Later →
-            </Button>
-            <RemoveButton what={`screenshot ${index + 1}`} onConfirm={remove} />
+          <div className="space-y-3">
+            <LText label="Alt text: what the screen shows" value={current.alt} onChange={(alt) => update({ ...current, alt })} max={140} optionalEn />
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="mr-auto text-sm text-muted" aria-live="polite">
+                Screenshot {index + 1} of {value.length}
+              </p>
+              <Button size="sm" variant="ghost" isDisabled={index === 0} onPress={() => move(-1)}>
+                ← Earlier
+              </Button>
+              <Button size="sm" variant="ghost" isDisabled={index === value.length - 1} onPress={() => move(1)}>
+                Later →
+              </Button>
+              <RemoveButton what={`screenshot ${index + 1}`} onConfirm={remove} />
+            </div>
           </div>
-          <LText label="Alt text: what the screen shows" value={current.alt} onChange={(alt) => update({ ...current, alt })} max={140} optionalEn />
         </div>
       )}
 
