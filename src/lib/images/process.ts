@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 
 export const LIMITS = { bytes: 8 * 1024 * 1024, pixels: 40_000_000, full: 1600, thumb: 480 } as const;
 const FORMATS = new Set(["jpeg", "png", "webp"]);
@@ -12,7 +12,7 @@ export type ProcessedImage = { full: Buffer; thumb: Buffer; w: number; h: number
  */
 export async function processImage(input: Buffer): Promise<ProcessedImage> {
   if (input.byteLength === 0 || input.byteLength > LIMITS.bytes) throw new ImageError("size");
-  let meta: sharp.Metadata;
+  let meta: Metadata;
   try {
     meta = await sharp(input, { limitInputPixels: LIMITS.pixels }).metadata();
   } catch {
