@@ -9,14 +9,15 @@ type Status = "idle" | "sending" | "sent" | "error";
 type Field = "name" | "email" | "message";
 
 const field =
-  "peer w-full rounded-xl border bg-background px-4 py-3 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-transparent focus:placeholder:text-muted-foreground/60 focus-visible:border-coral focus-visible:ring-2 focus-visible:ring-coral aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive";
+  "peer w-full rounded-xl border bg-background px-4 py-3 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-transparent placeholder:transition-[color] placeholder:duration-200 focus:placeholder:text-muted-foreground/60 focus:placeholder:delay-75 motion-reduce:placeholder:transition-none focus-visible:border-coral focus-visible:ring-2 focus-visible:ring-coral aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive";
 
 // Label rests inside the empty field like a placeholder; on focus or once filled it moves onto the top border.
 // Only transform animates. The two-tone background notches the border: card above the line, field below.
 // class names are written out in full so Tailwind's scanner sees them
 const floating = [
   "pointer-events-none absolute left-3 top-3 origin-left rounded px-1 leading-6 text-muted-foreground",
-  "transition-[transform,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+  // Tailwind v4 translate/scale utilities set the standalone `translate` and `scale` properties, not `transform`
+  "transition-[translate,scale,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
   "peer-focus:-translate-y-6 peer-focus:scale-[0.8] peer-focus:text-coral",
   "peer-focus:bg-[linear-gradient(to_bottom,var(--color-card)_50%,var(--color-background)_50%)]",
   "peer-[:not(:placeholder-shown)]:-translate-y-6 peer-[:not(:placeholder-shown)]:scale-[0.8]",
