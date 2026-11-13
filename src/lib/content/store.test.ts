@@ -45,7 +45,7 @@ describe.each(factories)("content store (%s)", (_, make) => {
     expect(await s.latest()).toEqual(seed);
     expect(await s.version(list[0].id)).toEqual(seed);
     expect(await s.version("missing")).toBeNull();
-  });
+  }, 30_000); // ~36 round trips when run against Atlas
   it("publish without a draft throws", async () => {
     await expect((await make()).publish("github", "", new Date())).rejects.toThrow();
   });
