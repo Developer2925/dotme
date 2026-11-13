@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { GlassFilter } from "./glass-filter";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { SECTIONS } from "../section-ids";
@@ -22,6 +23,7 @@ export function Navbar({ locale, t, toggles }: Props) {
   const [nav, setNav] = useState(initialNavState);
   const [open, setOpen] = useState(false);
   const { scrollY } = useScroll();
+  const navRef = useRef<HTMLElement>(null);
   const onHome = usePathname() === `/${locale}`;
   const active = onHome ? scrolled : ""; // no section is "current" on case-study pages
   const hrefFor = (id: string) => (onHome ? `#${id}` : `/${locale}#${id}`);
@@ -35,14 +37,15 @@ export function Navbar({ locale, t, toggles }: Props) {
 
   return (
     <motion.header
-      className="fixed inset-x-0 top-4 z-50 flex justify-center px-4"
-      // own view-transition layer: the bar stays put while pages swap underneath
-      style={{ viewTransitionName: "site-nav" }}
+      // .site-nav becomes its own view-transition layer only while a transition runs (globals.css), so the glass can see the page
+      className="site-nav fixed inset-x-0 top-4 z-50 flex justify-center px-4"
       initial={false}
       animate={{ transform }}
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
+      <GlassFilter target={navRef} id="lg-nav" />
       <nav
+        ref={navRef}
         aria-label={t.primary}
         className="liquid-glass relative flex items-center gap-1 rounded-full p-1.5"
       >

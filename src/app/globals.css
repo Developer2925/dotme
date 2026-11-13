@@ -163,6 +163,11 @@ html::-webkit-scrollbar {
   display: none;
 }
 
+/* the navbar is its own layer during a view transition so it stays put (set by runTransition) */
+html[data-vt] .site-nav {
+  view-transition-name: site-nav;
+}
+
 /* page transitions (View Transitions API): the new page slides up over the old one, which recedes */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) {
@@ -217,6 +222,8 @@ html::-webkit-scrollbar {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.38),
     inset 0 -1px 0 rgb(0 0 0 / 0.1),
+    inset 3px 3px 4px -2px rgb(255 255 255 / 0.5),
+    inset -3px -3px 4px -2px rgb(255 255 255 / 0.28),
     inset 0 0 18px rgb(255 255 255 / 0.05),
     0 10px 30px rgb(0 0 0 / var(--shadow-opacity));
 }
@@ -231,6 +238,11 @@ html::-webkit-scrollbar {
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+}
+/* Chromium only (flagged by GlassFilter): the backdrop is bent at the rim and magnified by an SVG displacement filter */
+.liquid-glass[data-refract] {
+  -webkit-backdrop-filter: url(#lg-nav) saturate(170%) brightness(1.08);
+  backdrop-filter: url(#lg-nav) saturate(170%) brightness(1.08);
 }
 /* a backdrop-filter inside another one blurs nothing of the page, so nested surfaces get a denser tint instead */
 .liquid-glass-opaque {
@@ -247,6 +259,7 @@ html::-webkit-scrollbar {
 }
 @media (prefers-reduced-transparency: reduce) {
   .liquid-glass,
+  .liquid-glass[data-refract],
   .liquid-glass-opaque {
     background: var(--card);
     -webkit-backdrop-filter: none;

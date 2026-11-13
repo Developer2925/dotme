@@ -7,6 +7,20 @@ import { scrollInstant } from "../smooth-scroll";
 import { hashTarget, shouldTransition } from "./should-transition";
 
 type StartVT = (cb: () => Promise<void>) => unknown;
+
+/**
+ * Starts a view transition and flags <html> for its duration. The flag names the navbar as its own layer (globals.css),
+ * so it stays put while pages swap. It is not named the rest of the time: a view-transition-name makes an element a
+ * backdrop root, and the navbar's backdrop-filter (the glass) would see nothing behind it.
+ */
+function runTransition(start: StartVT, update: () => Promise<void>) {
+  const root = document.documentElement;
+  root.dataset.vt = "";
+  const vt = start(update) as { finished?: Promise<void> } | undefined;
+  if (vt?.finished) vt.finished.finally(() => delete root.dataset.vt);
+  else delete root.dataset.vt;
+  return vt;
+}
 const NavigateCtx = createContext<(href: string) => void>(() => {});
 
 /**
@@ -27,7 +41,8 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     (href: string) => {
       const start = (document as Document & { startViewTransition?: StartVT }).startViewTransition?.bind(document);
       if (!start || matchMedia("(prefers-reduced-motion: reduce)").matches) return router.push(href);
-      start(
+      runTransition(
+        start,
         () =>
           new Promise<void>((resolve) => {
             done.current = resolve;
@@ -71,7 +86,7 @@ function jumpTo(el: HTMLElement, id: string) {
   const root = document.documentElement;
   root.dataset.vtDir = top < 0 ? "up" : "down";
   // no requestAnimationFrame in here: rendering is paused while the update callback runs, so a frame never comes
-  const vt = start(async () => go()) as { finished?: Promise<void> } | undefined;
+  const vt = runTransition(start, async () => go());
   vt?.finished?.finally(() => delete root.dataset.vtDir);
 }
 
