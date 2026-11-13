@@ -32,9 +32,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </li>
           ))}
           <li>
-            <a href="/en" className={`${item} text-muted`}>
+            <Link href="/en" prefetch={false} className={`${item} text-muted`}>
               View site
-            </a>
+            </Link>
           </li>
           <li>
             <form action={logout}>

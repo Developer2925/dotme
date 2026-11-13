@@ -1,4 +1,4 @@
-import { Button } from "@heroui/react";
+import { Button } from "../ui";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { adminConfigured } from "@/lib/admin/allow";
