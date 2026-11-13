@@ -90,9 +90,7 @@ function LocaleSwitch({ locale, toggles }: { locale: Locale; toggles: Dictionary
         style={{ transform: shown === "ja" ? "translateX(100%)" : "none" }}
       />
       <span className={label(shown === "en")}>EN</span>
-      <span lang="ja" className={label(shown === "ja")}>
-        日本語
-      </span>
+      <span className={label(shown === "ja")}>JP</span>
     </button>
   );
 }
@@ -105,7 +103,7 @@ function LanguagePill({ locale, toggles }: { locale: Locale; toggles: Dictionary
   useEffect(() => setShown(locale), [locale]);
   const items: LiquidNavItem[] = [
     { label: "EN", fx: "none" },
-    { label: "日本語", fx: "none" },
+    { label: "JP", fx: "none" },
   ];
   return (
     <LiquidNavbar
