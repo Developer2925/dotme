@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidateTag } from "next/cache";
+import { seed } from "@/content/seed";
 import { requireAdmin } from "@/lib/admin/require-admin";
 import { CONTENT_TAG } from "@/lib/content/get-content";
 import { getContentStore } from "@/lib/content/runtime";
@@ -44,13 +45,15 @@ export async function publish(note: unknown): Promise<ActionResult> {
 
 export async function rollback(id: unknown): Promise<ActionResult> {
   const admin = await requireAdmin();
-  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) return { ok: false, error: "Unknown version" };
+  // "builtin" = the content shipped in the code (what the site showed before the first publish)
+  const builtin = id === "builtin";
+  if (typeof id !== "string" || (!builtin && !/^[0-9a-f-]{36}$/.test(id))) return { ok: false, error: "Unknown version" };
   const s = await store();
-  const data = await s.version(id);
+  const data = builtin ? seed : await s.version(id);
   if (!data) return { ok: false, error: "Unknown version" };
   const saved = await s.saveDraft(data, (await s.getDraft())?.rev ?? 0);
   if (!saved.ok) return { ok: false, error: "The draft changed meanwhile. Try again." };
-  await s.publish(admin.provider, `Rollback to ${id.slice(0, 8)}`);
+  await s.publish(admin.provider, builtin ? "Restore built-in content" : `Rollback to ${id.slice(0, 8)}`);
   revalidateTag(CONTENT_TAG);
   return { ok: true, data: null };
 }

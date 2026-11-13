@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { rollback } from "../../actions";
 
-export function RollbackButton({ id }: { id: string }) {
+export function RollbackButton({ id, label = "Roll back" }: { id: string; label?: string }) {
   const router = useRouter();
   const [error, setError] = useState("");
   return (
@@ -17,13 +17,13 @@ export function RollbackButton({ id }: { id: string }) {
       )}
       <AlertDialog>
         <Button size="sm" variant="secondary">
-          Roll back
+          {label}
         </Button>
         <AlertDialog.Backdrop>
           <AlertDialog.Container>
             <AlertDialog.Dialog className="sm:max-w-[420px]">
               <AlertDialog.Header>
-                <AlertDialog.Heading>Make this version live?</AlertDialog.Heading>
+                <AlertDialog.Heading>{id === "builtin" ? "Restore the built-in content?" : "Make this version live?"}</AlertDialog.Heading>
               </AlertDialog.Header>
               <AlertDialog.Body>
                 <p>It replaces the current draft and publishes immediately. The current live version stays in history.</p>
@@ -40,7 +40,7 @@ export function RollbackButton({ id }: { id: string }) {
                     router.refresh();
                   }}
                 >
-                  Roll back
+                  {label}
                 </Button>
               </AlertDialog.Footer>
             </AlertDialog.Dialog>
