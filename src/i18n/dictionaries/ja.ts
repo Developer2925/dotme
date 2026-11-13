@@ -89,6 +89,11 @@ const ja: Dictionary = {
     less: "少",
     more: "多",
     source: "github.com/Developer2925 の公開コントリビューション（毎日更新）。",
+    repos: "追跡中のリポジトリ",
+    commitsYear: "件のコミット（過去1年）",
+    lastPush: "最終プッシュ",
+    warming: "統計を計算中",
+    privateRepo: "非公開リポジトリ",
   },
   caseStudy: {
     back: "プロジェクト一覧",

@@ -8,6 +8,7 @@ import { Activity } from "@/components/sections/activity";
 import { Contact } from "@/components/sections/contact";
 import { Projects } from "@/components/sections/projects";
 import { Skills } from "@/components/sections/skills";
+import { TrackedRepos } from "@/components/sections/tracked-repos";
 import { StackSection } from "@/components/stack-section";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -15,6 +16,7 @@ import { getContent } from "@/lib/content/get-content";
 import { pick, resolveChips, resolveFields, resolveRoles, resolveSkills, resolveSocials, resolveSteps } from "@/lib/content/resolve";
 import { getContributions } from "@/lib/contributions";
 import { plate } from "@/lib/plate";
+import { getTrackedRepos } from "@/lib/repos/get-tracked";
 
 const ACCENTS = ["#F26A4B", "#E8B07A", "#9DB89A", "#8FB3C9", "#C9A6D8", "#E6C86E"];
 
@@ -63,7 +65,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   );
   const roles = resolveRoles(c, locale);
   const groups = resolveSkills(c, locale);
-  const contributions = await getContributions("Developer2925");
+  const [contributions, repos] = await Promise.all([getContributions("Developer2925"), getTrackedRepos()]);
   const steps = resolveSteps(c, locale);
   const details = (section: keyof typeof c) => resolveFields(c[section].custom, locale);
 
@@ -81,6 +83,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <StackSection id="skills" label={s.skills}>
         <Skills groups={groups} title={s.skills} kicker={t.skills.kicker} t={t.skillsUi} details={details("skills")}>
           {contributions && <Activity data={contributions} locale={locale} t={t.activity} />}
+          <TrackedRepos repos={repos} locale={locale} t={t.activity} />
         </Skills>
       </StackSection>
       <StackSection id="experience" label={s.experience}>

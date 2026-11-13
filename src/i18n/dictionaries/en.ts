@@ -87,6 +87,11 @@ const en = {
     less: "Less",
     more: "More",
     source: "Public contributions on github.com/Developer2925, refreshed daily.",
+    repos: "Tracked repositories",
+    commitsYear: "commits this year",
+    lastPush: "Last push",
+    warming: "Stats are being computed",
+    privateRepo: "Private repository",
   },
   caseStudy: {
     back: "All projects",
