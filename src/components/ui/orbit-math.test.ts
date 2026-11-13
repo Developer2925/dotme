@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arcPath, fitSize, scrollSteps, segmentFor, stepDirection, stripStart, wrapIndex } from "./orbit-math";
+import { arcPath, fitSize, scrollSteps, segmentFor, SCROLL_PER_ITEM, stepDirection, stripStart, trackHeight, wrapIndex } from "./orbit-math";
 
 describe("orbit math", () => {
   it("wrapIndex wraps both ways", () => {
@@ -33,5 +33,12 @@ describe("orbit math", () => {
     const d = arcPath(40, 100, 0, 0, 100, 10, 4);
     expect(d.startsWith("M")).toBe(true);
     expect(d.endsWith("Z")).toBe(true);
+  });
+
+  it("trackHeight: one stage plus one stretch of scroll per item change", () => {
+    expect(trackHeight(7)).toBe(`calc(100svh * ${1 + 6 * SCROLL_PER_ITEM})`);
+    expect(trackHeight(1)).toBe("calc(100svh * 1)");
+    expect(trackHeight(0)).toBe("calc(100svh * 1)");
+    expect(trackHeight(3, "80vh")).toBe(`calc(80vh * ${1 + 2 * SCROLL_PER_ITEM})`);
   });
 });

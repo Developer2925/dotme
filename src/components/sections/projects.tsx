@@ -1,16 +1,23 @@
 "use client";
 
 import { motion } from "motion/react";
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { ProjectOrbitCarousel, type OrbitItem } from "../ui/project-orbit-carousel";
+import { useIdleReady } from "@/hooks/use-idle-ready";
+import { trackHeight } from "../ui/orbit-math";
+import type { OrbitItem } from "../ui/project-orbit-carousel";
 import { SectionHeading } from "../section-heading";
+
+// GSAP + ScrollTrigger (~50 KB gzipped) load after the page is idle, not on the critical path
+const ProjectOrbitCarousel = dynamic(() => import("../ui/project-orbit-carousel").then((m) => m.ProjectOrbitCarousel), { ssr: false });
 
 export type ProjectItem = OrbitItem & { kind: "professional" | "personal" };
 
 type Props = { items: ProjectItem[]; t: Dictionary["projects"]; title: string };
 
 export function Projects({ items, t, title }: Props) {
+  const idle = useIdleReady();
   const [kind, setKind] = useState<ProjectItem["kind"]>("professional");
   const list = useMemo(() => items.filter((p) => p.kind === kind), [items, kind]);
   const labels = useMemo(
@@ -56,6 +63,26 @@ export function Projects({ items, t, title }: Props) {
       </div>
     </div>
   );
+
+  // Until idle: same-height placeholder (no layout shift) with the header and a text list for crawlers and screen readers
+  if (!idle) {
+    return (
+      <div className="relative w-full" style={{ height: trackHeight(list.length) }}>
+        <div className="sticky top-0 h-svh overflow-hidden bg-background">
+          <div className="absolute inset-x-0 top-0 z-[2]">{header}</div>
+          <ul className="sr-only">
+            {list.map((p) => (
+              <li key={p.label}>
+                <h3>{p.label}</h3>
+                <p>{p.heading}</p>
+                <p>{p.description}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    );
+  }
 
   // key: a new list rebuilds the carousel and its ScrollTrigger
   return <ProjectOrbitCarousel key={kind} items={list} labels={labels} header={header} />;

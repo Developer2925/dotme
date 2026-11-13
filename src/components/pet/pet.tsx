@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 
 import { useActiveSection } from "../navbar/use-active-section";
 import { SECTIONS, type SectionId } from "../section-ids";
 import { useEffect, useRef, useState } from "react";
+import { useIdleReady } from "@/hooks/use-idle-ready";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { IDLE_SIT_MS, IDLE_SLEEP_MS, POSES, pickPose, shouldShowBubble } from "./pet-state";
 
@@ -23,6 +24,7 @@ type Props = { t: Dictionary["pet"]; nav: Dictionary["nav"] };
  */
 export function Pet({ t, nav }: Props) {
   const reduce = useReducedMotion();
+  const spritesReady = useIdleReady();
   const active = useActiveSection(SECTIONS);
   const { scrollYProgress } = useScroll();
   const p = useSpring(scrollYProgress, SPRING);
@@ -108,7 +110,8 @@ export function Pet({ t, nav }: Props) {
 
   if (reduce || hidden) return null;
 
-  const pose = pickPose({ scrolling, idleMs: idleBucket, bubbleOpen: bubble !== null, happy, frame });
+  // until the other sprites have loaded (after idle) the pet simply stands
+  const pose = spritesReady ? pickPose({ scrolling, idleMs: idleBucket, bubbleOpen: bubble !== null, happy, frame }) : "idle";
   const nextId = SECTIONS[(SECTIONS.indexOf(active) + 1) % SECTIONS.length];
   const nextLabel = active === "contact" ? t.top : t.next.replace("{name}", nav[nextId]);
   // the pinned projects stage has its own controls along the bottom edge; the pet must not steal those clicks
@@ -142,13 +145,13 @@ export function Pet({ t, nav }: Props) {
                 "--bl": "clamp(0.5rem, calc(var(--cx) - var(--bw) / 2), calc(100vw - var(--bw) - 0.5rem))",
               } as React.CSSProperties
             }
-            className="pointer-events-auto absolute bottom-[calc(var(--pet)+10px)] left-[var(--bl)] w-[var(--bw)] rounded-2xl border bg-popover/90 p-3 pr-9 text-sm shadow-xl backdrop-blur-md"
+            className="pointer-events-none absolute bottom-[calc(var(--pet)+10px)] left-[var(--bl)] w-[var(--bw)] rounded-2xl border bg-popover/90 p-3 pr-9 text-sm shadow-xl backdrop-blur-md"
           >
             <p>{t[bubble]}</p>
             <button
               type="button"
               onClick={() => setHidden(true)}
-              className="mt-2 font-mono text-[11px] text-muted-foreground underline-offset-2 transition-colors hover-fine:text-foreground hover-fine:underline"
+              className="pointer-events-auto mt-2 font-mono text-[11px] text-muted-foreground underline-offset-2 transition-colors hover-fine:text-foreground hover-fine:underline"
             >
               {t.hide}
             </button>
@@ -159,7 +162,7 @@ export function Pet({ t, nav }: Props) {
                 setBubble(null);
                 setQuiet(true);
               }}
-              className="absolute right-2 top-2 grid size-6 place-items-center rounded-full text-muted-foreground transition-[transform,color] duration-150 active:scale-[0.95] hover-fine:text-foreground"
+              className="pointer-events-auto absolute right-2 top-2 grid size-6 place-items-center rounded-full text-muted-foreground transition-[transform,color] duration-150 active:scale-[0.95] hover-fine:text-foreground"
             >
               <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                 <path d="M6 6l12 12M18 6L6 18" />
@@ -192,7 +195,7 @@ export function Pet({ t, nav }: Props) {
             className="absolute inset-0 dark:[filter:drop-shadow(0_0_1.5px_rgb(233_228_216/0.7))]"
             style={{ transform: `scaleX(${dir})` }}
           >
-            {POSES.map((name) => (
+            {POSES.filter((name) => name === "idle" || spritesReady).map((name) => (
               // eslint-disable-next-line @next/next/no-img-element -- 14 KB sprites swapped by opacity, nothing for next/image to resize
               <img
                 key={name}

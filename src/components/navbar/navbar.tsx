@@ -86,7 +86,7 @@ function LocaleSwitch({ locale, toggles }: { locale: Locale; toggles: Dictionary
   const other: Locale = locale === "en" ? "ja" : "en";
   const href = pathname.replace(/^\/(en|ja)(?=\/|$)/, `/${other}`);
   return (
-    <Link href={href} hrefLang={other} aria-label={toggles.languageLabel} className={`${pressable} font-mono`}>
+    <Link href={href} hrefLang={other} prefetch={false} aria-label={`${toggles.language}: ${toggles.languageLabel}`} className={`${pressable} font-mono`}>
       {toggles.language}
     </Link>
   );

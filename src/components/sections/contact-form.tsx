@@ -1,6 +1,5 @@
 "use client";
 
-import axios from "axios";
 import { useState } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -27,6 +26,7 @@ export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: L
     setStatus("sending");
     setBad([]);
     setProblem(null);
+    const axios = (await import("axios")).default; // only needed once the visitor submits
     try {
       await axios.post(
         "/api/contact",

@@ -42,8 +42,9 @@ export function Education({ steps, title, kicker }: { steps: StepItem[]; title: 
             {steps.map((s, i) => (
               <li
                 key={s.period}
-                className={`w-[80vw] shrink-0 snap-center rounded-3xl border bg-card p-8 transition-[opacity,transform] duration-500 ease-out md:w-[40vw] md:p-10 ${
-                  i === active || !pinned ? "opacity-100" : "scale-[0.96] opacity-45"
+                // inactive steps recede by scale and background only: dimming with opacity dropped their text to a 2:1 contrast ratio
+                className={`w-[80vw] shrink-0 snap-center rounded-3xl border p-8 transition-[background-color,transform] duration-500 ease-out md:w-[40vw] md:p-10 ${
+                  i === active || !pinned ? "bg-card" : "scale-[0.96] bg-background"
                 }`}
               >
                 <p className="font-mono text-xs uppercase tracking-widest text-coral">

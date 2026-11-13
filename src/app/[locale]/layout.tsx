@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Inter, JetBrains_Mono, Noto_Sans_JP, Playfair_Display } from "next/font/google";
+import { Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/navbar/navbar";
 import { Cursor } from "@/components/cursor";
@@ -12,9 +12,8 @@ import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
-// JA glyphs only; large, so not preloaded
-const notoJp = Noto_Sans_JP({ subsets: ["latin"], variable: "--font-noto-jp", display: "swap", preload: false });
+// small labels only: not worth a place in the critical path
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false });
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
@@ -22,14 +21,26 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
+// Absolute URLs (hreflang, Open Graph) need the real origin: set SITE_URL where the site is deployed
+const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
   return {
+    metadataBase: new URL(siteUrl),
     title: t.meta.title,
     description: t.meta.description,
-    alternates: { languages: { en: "/en", ja: "/ja" } },
+    alternates: { canonical: `/${locale}`, languages: { en: "/en", ja: "/ja", "x-default": "/en" } },
+    openGraph: {
+      type: "website",
+      siteName: "Om Dhakulkar",
+      title: t.meta.title,
+      description: t.meta.description,
+      locale: locale === "ja" ? "ja_JP" : "en_US",
+      url: `/${locale}`,
+    },
   };
 }
 
@@ -42,7 +53,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${inter.variable} ${playfair.variable} ${jetbrains.variable} ${notoJp.variable}`}
+      className={`${inter.variable} ${playfair.variable} ${jetbrains.variable}`}
     >
       <body>
         <ThemeProvider>

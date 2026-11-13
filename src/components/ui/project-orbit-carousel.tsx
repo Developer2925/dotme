@@ -4,7 +4,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { TransitionLink } from "../transition/transition-provider";
-import { ARC_SWEEP, arcPath, arcRest, fitSize, scrollSteps, segmentFor, stepDirection, stripStart, wrapIndex } from "./orbit-math";
+import { ARC_SWEEP, arcPath, arcRest, fitSize, scrollSteps, segmentFor, stepDirection, stripStart, trackHeight, wrapIndex } from "./orbit-math";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -63,7 +63,6 @@ type Props = {
 const ORBIT_X = 299;
 const ORBIT_Y = -450;
 const ORBIT_R = 650;
-const SCROLL_PER_ITEM = 0.7; // stage heights of scroll per item
 const SWING = 50;
 const ITEM = 118;
 const VISIBLE = 4;
@@ -79,11 +78,11 @@ const CSS =
   ".dsh-arc{position:absolute;left:0;top:0;width:960px;height:520px;overflow:visible;pointer-events:none}" +
   ".dsh-btn{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:0;margin:0;cursor:pointer}" +
   ".dsh-btn:focus-visible{outline:2px solid var(--chart-1);outline-offset:3px;border-radius:10px}" +
-  ".dsh-pager{position:absolute;left:76px;top:172px;display:flex;flex-direction:column;align-items:center;gap:7px}" +
-  ".dsh-dot{width:14px;height:10px;display:grid;place-items:center;transition:height .45s cubic-bezier(.3,.7,.2,1)}" +
+  ".dsh-pager{position:absolute;left:70px;top:158px;display:flex;flex-direction:column;align-items:center}" +
+  // 24x24 hit area (WCAG target size); only the thin bar inside is drawn
+  ".dsh-dot{width:24px;height:24px;display:grid;place-items:center}" +
   ".dsh-dot i{display:block;width:3px;height:3px;border-radius:3px;background:var(--foreground);opacity:.45;transition:height .45s cubic-bezier(.3,.7,.2,1),opacity .3s}" +
   ".dsh-dot[aria-current] i{height:22px;opacity:.9;background:var(--chart-1)}" +
-  ".dsh-dot[aria-current]{height:26px}" +
   ".dsh-plates{position:absolute;left:130px;top:82px;width:245px;height:245px;touch-action:pan-y}" +
   ".dsh-orbit{position:absolute;inset:0;transform-origin:69% -217%;visibility:hidden;will-change:transform}" +
   ".dsh-orbit>img{display:block;width:245px;height:245px;max-width:none;object-fit:contain;user-select:none;-webkit-user-drag:none;" +
@@ -129,7 +128,7 @@ const CSS =
   "@container (max-width:639px){" +
   ".dsh-canvas{position:relative;left:auto;top:auto;width:100%;height:auto;transform:none;display:flex;flex-direction:column;align-items:center;padding:110px 16px 18px}" +
   ".dsh-arc{width:200%;height:auto;left:-60%;top:40px}" +
-  ".dsh-pager{left:14px;top:220px}" +
+  ".dsh-pager{left:14px;top:248px}" +
   ".dsh-plates{position:relative;left:auto;top:auto;width:min(46vw,26svh);height:min(46vw,26svh)}" +
   ".dsh-orbit>img{width:100%;height:100%}" +
   ".dsh-head{position:relative;left:auto;top:auto;width:100%;height:118px;margin-top:8px}" +
@@ -324,7 +323,7 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
     <div
       ref={trackRef}
       className={"dsh-trk" + (className ? " " + className : "")}
-      style={{ height: `calc(${height} * ${1 + steps * SCROLL_PER_ITEM})` }}
+      style={{ height: trackHeight(n, height) }}
     >
       <div
         ref={rootRef}

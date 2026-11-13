@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { useIdleReady } from "@/hooks/use-idle-ready";
 import { pickPose, POSES, type Pose } from "./pose";
 
 const GLANCES: Pose[] = ["c", "e", "c", "nw", "w", "c", "ne", "se"];
@@ -16,6 +17,8 @@ type Props = { alt: string; chips: ChipData[] };
 export function Avatar({ alt, chips }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const idle = useIdleReady();
+  const loaded = useRef(new Set<Pose>(["c"])); // poses whose image has arrived; others are never selected early
   const [pose, setPose] = useState<Pose>("c");
   const [prev, setPrev] = useState<Pose | null>(null);
   const rotateX = useSpring(0, TILT);
@@ -24,7 +27,7 @@ export function Avatar({ alt, chips }: Props) {
   // keep the outgoing pose fully opaque under the incoming one, so the body never goes see-through mid-fade
   const current = useRef<Pose>("c");
   const show = useRef((next: Pose) => {
-    if (current.current === next) return;
+    if (current.current === next || !loaded.current.has(next)) return;
     setPrev(current.current);
     current.current = next;
     setPose(next);
@@ -85,16 +88,18 @@ export function Avatar({ alt, chips }: Props) {
       <div className="absolute inset-0">
         <div aria-hidden className="absolute inset-[14%] rounded-full bg-coral/15 blur-3xl dark:bg-coral/25" />
         <div aria-hidden className="absolute inset-x-[18%] bottom-0 top-[30%] rounded-t-full bg-secondary/60 dark:bg-[#2a2622]" />
-        {POSES.map((p) => (
+        {POSES.filter((p) => p === "c" || idle).map((p) => (
           <Image
             key={p}
+            onLoad={() => loaded.current.add(p)}
             src={`/avatar/avatar-${p}.webp`}
             alt={p === "c" ? alt : ""}
             aria-hidden={p !== "c" || undefined}
             fill
             sizes="(min-width: 768px) 560px, 90vw"
             priority={p === "c"}
-            loading={p === "c" ? undefined : "eager"}
+          fetchPriority={p === "c" ? "high" : "auto"}
+          loading={p === "c" ? undefined : "eager"} // the other poses mount after idle; lazy-loading them again would only delay them
           decoding={p === "c" ? "sync" : "async"}
             draggable={false}
             className={`select-none object-contain ${

@@ -23,11 +23,9 @@ export function About({ t, title }: { t: Dictionary["about"]; title: string }) {
         </div>
         <dl className="divide-y border-y">
           {facts.map(([label, value], i) => (
-            <Reveal key={label} delay={0.05 * i}>
-              <div className="grid grid-cols-[7rem_1fr] gap-4 py-5">
-                <dt className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{label}</dt>
-                <dd className="text-sm">{value}</dd>
-              </div>
+            <Reveal key={label} delay={0.05 * i} className="grid grid-cols-[7rem_1fr] gap-4 py-5">
+              <dt className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{label}</dt>
+              <dd className="text-sm">{value}</dd>
             </Reveal>
           ))}
         </dl>

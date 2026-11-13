@@ -61,3 +61,11 @@ export function arcRest(index: number): number[] {
 
 /** The band mid-swap: it stretches to trail between the outgoing and incoming plate. */
 export const ARC_SWEEP = [38, 146];
+
+/** Stage heights of scroll per item change. */
+export const SCROLL_PER_ITEM = 0.7;
+
+/** Height of the tall scroll track: one pinned stage plus a stretch of scroll per item change (no loop). */
+export function trackHeight(n: number, stage = "100svh"): string {
+  return `calc(${stage} * ${1 + scrollSteps(n, false) * SCROLL_PER_ITEM})`;
+}

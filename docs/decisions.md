@@ -90,3 +90,43 @@
 - Confirmed findings: none.
 - Reviewed: NoSQL operator injection (typed strings only, tested), oversized/streamed bodies (tested), CSRF-style cross-origin posts (tested), IP exposure (hash only, tested), error leakage (tested), rate-limit bypass by header spoofing (global cap, tested), rate-limit race (single atomic upsert in the Mongo store), stored data rendered nowhere as HTML.
 - Not covered / needs validation: (1) the Mongo store has only run against the in-memory double; 5 integration tests in `contact-mongo.test.ts` run when `MONGODB_TEST_URI` is set; (2) `x-forwarded-for` behaviour on the real host; (3) no email notification and no auto-deletion of messages (retention is manual until the phase 8 manager); (4) no CAPTCHA, so a determined human can still send up to 5 messages per hour per IP; (5) publishing the email invites address harvesting by scrapers.
+
+## 2026-11-13 — Phase 6 addendum: verified against real MongoDB Atlas
+
+With the owner's `.env` in place (git-ignored; values never printed), the 5 opt-in integration tests in `contact-mongo.test.ts` passed on Atlas (atomic upsert under 25 concurrent hits, window reset, TTL index, insert) on a throw-away database that was dropped afterwards. An end-to-end run through the real route on another throw-away database confirmed: 5 messages stored then 429, a second visitor accepted, invalid input rejected, honeypot ignored, stored fields exactly `name, email, message, locale, ipHash, createdAt, read`, no raw IP in any document, keyed 128-bit hashes, TTL index present. The owner's real `portfolio` database was not read or written.
+
+## 2026-11-13 — Phase 7 (performance, accessibility, final audit)
+
+**Method.** Lighthouse 13.6.0, run from outside the project (nothing added to its dependencies), against a production build, mobile (simulated slow 4G, 4× CPU) unless stated.
+
+| | Perf | A11y | Best practices | SEO | LCP | TBT | CLS | transfer |
+|---|---|---|---|---|---|---|---|---|
+| Before (mobile) | 75 | 91 | 100 | 91 | 8.1 s | 0 | 0 | 1140 KB |
+| After (mobile, 4 runs) | 90–92 | 100 | 100 | 100 | 3.4–3.6 s | ≤70 ms | 0.002 | 787 KB |
+| After (desktop) | 100 | 100 | 100 | 100 | 0.7 s | 0 | 0 | |
+| After (mobile `/ja`) | 91 | 100 | 100 | 100 | 3.5 s | 0 | 0 | |
+| After (mobile case study) | 100 | 100 | 100 | 100 | 0.8 s | 0 | 0 | |
+
+Observed (unthrottled) LCP is about 0.3 s; the throttled number is dominated by the slow shared link.
+
+**Changes and why**
+- Dropped `Noto Sans JP`: next/font shipped ~120 unicode-range slices and the page pulled ~10 (≈220–370 KB) for a few Japanese strings. Japanese now uses an explicit system stack (Hiragino, Yu Gothic, Meiryo, Noto CJK; Mincho/serif equivalents for headings), named so Han characters get Japanese forms on any page language. Trade-off: Japanese glyphs differ slightly per OS.
+- `JetBrains Mono` no longer preloaded.
+- Avatar: only the centre pose loads first (`fetchpriority=high`); the other eight mount after the page is idle (`useIdleReady`) and a pose is selectable only once its image has loaded, so the avatar can never go blank. Pet: one sprite first, the rest after idle.
+- The orbit carousel (GSAP + ScrollTrigger, ≈50 KB gzipped) loads after idle via `next/dynamic` (ssr: false). Until then a same-height placeholder (shared `trackHeight`, tested) keeps the layout identical (4132 vs 4131 px measured) and a screen-reader/crawler text list stays in the HTML. First-load JS 245 → 174 kB.
+- axios is imported on submit, not on first paint.
+- Language switch link no longer prefetches the other page (33 KB).
+- Favicon: default 26 KB icon replaced by `icon.png` (2 KB) and `apple-icon.png` (6.5 KB) from the avatar.
+- Accessibility: About `<dl>` structure, language link accessible name contains its visible text, 24 px carousel pager targets, pager clear of the header, education steps recede by scale and background instead of `opacity` (which gave 2:1 text contrast).
+- SEO: `metadataBase`, canonical, absolute `hreflang` (+ `x-default`) and Open Graph; needs `SITE_URL` at deploy (documented in `.env.example`).
+- Pet tip bubble is click-through except its two buttons, so it never blocks the carousel strip beneath it.
+
+**Not done (judgement calls).** Skill/hero icon masks are inlined as data URIs 143 times (≈177 KB raw, 65 KB gzipped HTML); deduplicating them into shared CSS classes would shave ~15–20 KB gzipped from the document. Motion (~30 KB) could shrink further only by dropping `layoutId`. Both are optional.
+
+**Final security audit (inline, whole codebase).**
+- Secrets: the owner's real `MONGODB_URI`, database password and `CONTACT_HASH_SECRET` appear in 0 committed or tracked files across all commits; only `.env.example` was ever committed; no generic secret patterns (URIs with credentials, GitHub/AWS/OpenAI-style tokens, private keys) in history.
+- Dependencies: `npm audit` 0; no install scripts in any production dependency; licences MIT/Apache-2.0 plus GSAP's free standard licence.
+- Live headers on pages and on `/api/contact`: CSP, `X-Frame-Options: DENY`, `nosniff`, referrer and permissions policies, HSTS; no `X-Powered-By`; API replies `no-store`.
+- Code: no HTML sinks or dynamic code; both external links carry `noopener noreferrer`; no user input reaches CSS, the DOM as HTML, or a database operator.
+- Confirmed findings: none.
+- Residual risks / needs validation: (1) CSP keeps `script-src 'unsafe-inline'` for Next's bootstrap and the theme script; nonces would remove it; (2) `x-forwarded-for` behaviour on the real host (global cap is the backstop); (3) Atlas hardening is the owner's side: use a database user limited to `readWrite` on `portfolio`, and an IP allow-list where the host has fixed egress; (4) messages are kept until deleted: no retention policy or deletion UI until phase 8; (5) the repo currently looks private; if it is ever made public, `docs/` contains the owner's email and summaries of internal projects; (6) reduced-motion and Safari/Firefox paths were reviewed in code, not run.
