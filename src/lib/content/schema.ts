@@ -25,6 +25,13 @@ export const customValue = z.discriminatedUnion("kind", [
 export const customField = z.strictObject({ id, label: localized(60), value: customValue });
 const custom = z.array(customField).max(12);
 
+export const imageRef = z.strictObject({
+  id: z.string().regex(/^[0-9a-f]{24}$/),
+  w: z.number().int().min(1).max(1600),
+  h: z.number().int().min(1).max(1600),
+  alt: z.strictObject({ en: text(140), ja: text(140) }), // empty alt falls back to the project title
+});
+
 const project = z.strictObject({
   slug: z.string().regex(/^[a-z0-9-]{2,48}$/),
   title: text(80).min(1),
@@ -34,6 +41,9 @@ const project = z.strictObject({
   summary: localized(200),
   description: localized(2000),
   stack: z.array(text(40).min(1)).max(20),
+  // defaults: content saved before images existed must keep parsing
+  cover: imageRef.nullable().default(null),
+  gallery: z.array(imageRef).max(8).default([]),
   custom,
 });
 const skill = z.strictObject({
@@ -91,6 +101,7 @@ export const draftContent = z.strictObject({
 
 export type SiteContent = z.output<typeof draftContent>;
 export type CustomField = z.output<typeof customField>;
+export type ImageRef = z.output<typeof imageRef>;
 export type Localized = { en: string; ja: string };
 
 /** Skills with no project stack match and no evidence entry (owner rule: no invented skills). */
@@ -122,6 +133,10 @@ function allIds(c: SiteContent): string[] {
 export const publishableContent = draftContent.superRefine((c, ctx) => {
   for (const s of dupes(c.projects.items.map((p) => p.slug))) ctx.addIssue({ code: "custom", path: ["projects"], message: `Duplicate slug: ${s}` });
   for (const i of dupes(allIds(c))) ctx.addIssue({ code: "custom", path: [], message: `Duplicate id: ${i}` });
+  for (const p of c.projects.items) {
+    const ids = [p.cover?.id, ...p.gallery.map((g) => g.id)].filter((x): x is string => !!x);
+    for (const d of dupes(ids)) ctx.addIssue({ code: "custom", path: ["projects"], message: `${p.title}: image ${d} used twice` });
+  }
   for (const s of unbackedSkills(c))
     ctx.addIssue({ code: "custom", path: ["skills"], message: `Skill "${s}" has no project or evidence entry` });
 });

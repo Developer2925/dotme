@@ -73,6 +73,8 @@ export function ProjectsEditor({ c, edit }: P) {
           summary: E(),
           description: E(),
           stack: [],
+          cover: null,
+          gallery: [],
           custom: [],
         })}
         name={(p) => p.title}

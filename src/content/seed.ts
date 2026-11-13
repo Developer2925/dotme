@@ -31,7 +31,7 @@ export const seed: SiteContent = {
     custom: [],
   },
   projects: {
-    items: projects.map((p) => ({ ...p, lines: [p.lines[0], p.lines[1]] as [string, string], stack: [...p.stack], custom: [] })),
+    items: projects.map((p) => ({ ...p, lines: [p.lines[0], p.lines[1]] as [string, string], stack: [...p.stack], cover: null, gallery: [], custom: [] })),
     custom: [],
   },
   skills: {

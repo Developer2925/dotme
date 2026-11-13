@@ -66,3 +66,36 @@ describe("content schema", () => {
     expect(unbackedSkills(c)).toEqual([]);
   });
 });
+
+describe("project images", () => {
+  const ref = (id: string) => ({ id, w: 1600, h: 1000, alt: { en: "Dashboard", ja: "" } });
+  it("old content without cover/gallery still parses (defaults)", () => {
+    const old = structuredClone(seed) as unknown as { projects: { items: Record<string, unknown>[] } };
+    for (const p of old.projects.items) {
+      delete p.cover;
+      delete p.gallery;
+    }
+    const r = publishableContent.safeParse(old);
+    expect(r.success).toBe(true);
+    expect(r.data!.projects.items[0].cover).toBeNull();
+    expect(r.data!.projects.items[0].gallery).toEqual([]);
+  });
+  it("accepts a cover and up to 8 gallery images; rejects bad ids and a 9th", () => {
+    const c = clone();
+    c.projects.items[0].cover = ref("a".repeat(24));
+    c.projects.items[0].gallery = Array.from({ length: 8 }, (_, i) => ref(i.toString(16).repeat(24)));
+    expect(draftContent.safeParse(c).success).toBe(true);
+    c.projects.items[0].gallery.push(ref("9".repeat(24)));
+    expect(draftContent.safeParse(c).success).toBe(false);
+    const d = clone();
+    d.projects.items[0].cover = ref("../etc/passwd");
+    expect(draftContent.safeParse(d).success).toBe(false);
+  });
+  it("the same image twice in one project blocks publish", () => {
+    const c = clone();
+    c.projects.items[0].cover = ref("b".repeat(24));
+    c.projects.items[0].gallery = [ref("b".repeat(24))];
+    expect(draftContent.safeParse(c).success).toBe(true);
+    expect(publishableContent.safeParse(c).success).toBe(false);
+  });
+});
