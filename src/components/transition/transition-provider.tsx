@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
-import { shouldTransition } from "./should-transition";
+import { scrollInstant } from "../smooth-scroll";
+import { hashTarget, shouldTransition } from "./should-transition";
 
 type StartVT = (cb: () => Promise<void>) => unknown;
 const NavigateCtx = createContext<(href: string) => void>(() => {});
@@ -38,7 +39,40 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     [router],
   );
 
+  // In-page #section links (navbar, hero, pet, back to top): jump straight to the section under a view transition
+  // instead of gliding past every section in between.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a[href]");
+      if (!(a instanceof HTMLAnchorElement)) return;
+      const id = hashTarget(e, a.getAttribute("href") ?? "", location.href, a.getAttribute("target"));
+      const el = id ? document.getElementById(id) : null;
+      if (!el) return;
+      e.preventDefault();
+      jumpTo(el, id!);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   return <NavigateCtx.Provider value={navigate}>{children}</NavigateCtx.Provider>;
+}
+
+function jumpTo(el: HTMLElement, id: string) {
+  const go = () => {
+    scrollInstant(el);
+    if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
+  };
+  const top = el.getBoundingClientRect().top;
+  if (Math.abs(top) < 2) return go(); // already there: nothing to animate
+  const start = (document as Document & { startViewTransition?: StartVT }).startViewTransition?.bind(document);
+  if (!start || matchMedia("(prefers-reduced-motion: reduce)").matches) return go(); // instant jump, no motion
+  // direction picks the animation: going down the page rises from below, going up drops from above
+  const root = document.documentElement;
+  root.dataset.vtDir = top < 0 ? "up" : "down";
+  // no requestAnimationFrame in here: rendering is paused while the update callback runs, so a frame never comes
+  const vt = start(async () => go()) as { finished?: Promise<void> } | undefined;
+  vt?.finished?.finally(() => delete root.dataset.vtDir);
 }
 
 export function TransitionLink({ onClick, href, target, ...rest }: React.ComponentProps<typeof Link>) {
