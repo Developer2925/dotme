@@ -63,7 +63,7 @@ export default async function CaseStudy({ params }: Props) {
           width={project.cover.w}
           height={project.cover.h}
           fetchPriority="high"
-          className="mt-10 aspect-[16/10] w-full rounded-2xl border object-cover"
+          className="mt-10 aspect-[16/10] w-full rounded-2xl border object-cover object-top"
         />
       )}
 

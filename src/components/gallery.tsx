@@ -23,7 +23,7 @@ export function Gallery({ images, closeLabel }: { images: Img[]; closeLabel: str
               className="block w-full overflow-hidden rounded-xl border transition-transform duration-150 ease-out active:scale-[0.98]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- already resized WebP from /media */}
-              <img src={img.thumb} alt={img.alt} width={img.w} height={img.h} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover" />
+              <img src={img.thumb} alt={img.alt} width={img.w} height={img.h} loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover object-top" />
             </button>
           </li>
         ))}
