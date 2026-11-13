@@ -15,3 +15,15 @@
 - Informational: CSP keeps `script-src 'unsafe-inline'` (Next bootstrap + next-themes inline script). No XSS sink exists today. Revisit with nonce-based CSP if user-generated content is ever rendered.
 - Needs validation (deploy): headers must survive the hosting layer; re-check with `curl -I` on the deployed URL.
 - Not covered: contact API (phase 6), runtime on real hosting.
+
+## 2026-11-13 — Phase 2 (hero, cursor, smooth scroll, section stack)
+
+**Decisions**
+- Locomotive Scroll **v5** (Lenis, native scroll underneath). v4's transform-based scroll would break `position: sticky`, IntersectionObserver and Motion `useScroll`. Lenis `anchors: true` handles in-page links.
+- Sections stack (sticky, next slides over, covered one scales to 0.92 and dims). Progress is computed in JS from measured marker positions: Motion's native ViewTimeline path collapsed the `["start end","start start"]` range to `0%–0%`.
+- Ids live on zero-height, non-sticky markers; the navbar's active section reads marker positions, because stuck sections stay in view after being covered.
+- Avatar: 9 stacked poses; the outgoing pose stays opaque under the incoming one, so the body never goes see-through. No `preserve-3d` (Chrome dropped the pose layer); chip depth is a tilt-driven parallax. First pose decodes synchronously so it paints on first frame.
+- Floating chips: tools used with Claude, icons from `thesvg` mono variants rendered as CSS masks (no HTML injection; icons take the theme colour).
+- Projects horizontal track and education stepper moved to phase 3 (need content).
+
+**Security audit (inline, phase 2 diff).** New deps `locomotive-scroll@5.0.2`, `lenis`, `thesvg@4.0.7`: MIT, no install scripts. `npm audit`: 0. No HTML sinks; icon SVGs come from a pinned dependency at build time and are only used as `mask-image` data URIs (covered by `img-src data:`). Cursor label reads a `data-cursor` attribute rendered as React text. Production build under CSP: no console errors. Confirmed findings: none. Not covered: reduced-motion path was code-reviewed only, not emulated.

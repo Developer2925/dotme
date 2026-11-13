@@ -29,6 +29,10 @@ const ja: Dictionary = {
     contact: "お問い合わせ",
   },
   hero: {
+    eyebrow: "ソフトウェアエンジニア · さくら会",
+    ctaWork: "制作実績を見る",
+    ctaContact: "お問い合わせ",
+    avatarAlt: "ノートパソコンを持つ Om のイラスト",
     greeting: "こんにちは、Om です。",
     role: "業務システムと AI ツールをつくるソフトウェアエンジニア。",
   },

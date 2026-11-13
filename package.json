@@ -10,11 +10,13 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "locomotive-scroll": "^5.0.2",
     "motion": "^14.13.0",
     "next": "15.5.29",
     "next-themes": "^0.4.6",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "thesvg": "^4.0.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

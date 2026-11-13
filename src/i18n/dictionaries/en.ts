@@ -27,6 +27,10 @@ const en = {
     contact: "Contact",
   },
   hero: {
+    eyebrow: "Software Engineer · さくら会",
+    ctaWork: "See my work",
+    ctaContact: "Get in touch",
+    avatarAlt: "Illustrated avatar of Om holding a laptop",
     greeting: "Hi, I'm Om.",
     role: "Software engineer building enterprise systems and AI tools.",
   },

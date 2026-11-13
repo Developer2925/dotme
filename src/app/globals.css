@@ -124,14 +124,13 @@
     outline: 2px solid var(--chart-1);
     outline-offset: 3px;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+  /* custom cursor replaces the native one only after it mounts; text fields keep the caret */
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none;
   }
-  /* sections land below the floating navbar */
-  section[id] {
-    scroll-margin-top: 6rem;
+  html.has-custom-cursor :is(input, textarea, select, [contenteditable]) {
+    cursor: text;
   }
 }
 

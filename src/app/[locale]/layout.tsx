@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Inter, JetBrains_Mono, Noto_Sans_JP, Playfair_Display } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/navbar/navbar";
+import { Cursor } from "@/components/cursor";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import "../globals.css";
@@ -51,6 +53,8 @@ export default async function LocaleLayout({ children, params }: Props) {
           </a>
           <Navbar locale={locale} t={t.nav} toggles={t.toggles} />
           <main id="main">{children}</main>
+          <SmoothScroll />
+          <Cursor />
         </ThemeProvider>
       </body>
     </html>
