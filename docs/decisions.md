@@ -159,3 +159,9 @@ Spec: `docs/superpowers/specs/2026-11-13-portfolio-manager-design.md`. Plan: `do
 - Confirmed findings: none.
 - Needs validation at deploy: (1) on a non-Vercel host Auth.js needs `AUTH_URL` or `AUTH_TRUST_HOST=true`, and cookies must come out `__Secure-` over HTTPS; (2) OAuth callback URLs must exactly match the deployed `SITE_URL`; (3) `/api/auth/*` answers 500 until `AUTH_SECRET` is set (fails closed, but noisy).
 - Not covered: real Google/GitHub sign-in (needs the owner's OAuth apps), tracked-repo add against the live GitHub API (needs `GITHUB_TOKEN`), Safari/Firefox rendering of the admin UI.
+
+**Phase 8 follow-ups (2026-11-13)**
+- Sign-in buttons carry Google (brand colours) and GitHub (follows text colour) icons; both neutral style.
+- Repositories page suggests the owner's repos (`listOwnedRepos`: `/user/repos?affiliation=owner`, filtered by `owner.id`, max 300, newest push first, minus already tracked) in a HeroUI ComboBox; typing a name not in the list still works. Listing runs server-side behind `requireAdminPage()`; `addRepo` still re-checks ownership, so suggestions are a convenience, not a trust input. Descriptions render as text.
+- Admin: sidebar sticky on desktop with logo (the site icon) and name; Locomotive/Lenis smooth scroll reused via `SmoothScroll`, which now takes a `prevent` selector so dialogs and listboxes scroll natively; scrollbar hidden like the public site; `suppressHydrationWarning` on admin `<html>`/`<body>` (browser extensions such as ColorZilla inject attributes there).
+- Audit (guidance, diff-scoped): no new mutation or route; the only new GitHub call is server-side, admin-only, read-only and fixed to `api.github.com`. No findings.

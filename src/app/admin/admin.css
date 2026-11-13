@@ -7,3 +7,11 @@
   --accent: #f26a4b;
   --accent-foreground: #141414;
 }
+
+/* scrollbar hidden like the public site; wheel, touch, keys and Lenis still scroll */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}

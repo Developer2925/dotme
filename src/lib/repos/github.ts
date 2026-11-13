@@ -49,3 +49,27 @@ export async function repoStats(id: number, opts: Opts): Promise<RepoStats | nul
     .map(([k]) => k);
   return { id, name: String(j.name), private: j.private === true, pushedAt: typeof j.pushed_at === "string" ? j.pushed_at : null, commitsYear, languages };
 }
+
+export type OwnedRepo = RepoRef & { description: string | null; pushedAt: string | null };
+const MAX_PAGES = 3; // 300 repos is plenty for suggestions
+
+/** Repos the token can see that Developer2925 owns, newest push first. For admin suggestions only. */
+export async function listOwnedRepos(opts: Opts): Promise<OwnedRepo[]> {
+  const out: OwnedRepo[] = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const res = await call(`/user/repos?affiliation=owner&sort=pushed&per_page=100&page=${page}`, opts).catch(() => null);
+    const list: unknown = res?.ok ? await res.json() : null;
+    if (!Array.isArray(list)) break;
+    for (const j of list)
+      if (ownedBy(j, opts.ownerId))
+        out.push({
+          id: Number(j.id),
+          name: String(j.name),
+          private: j.private === true,
+          description: typeof j.description === "string" ? j.description.slice(0, 200) : null,
+          pushedAt: typeof j.pushed_at === "string" ? j.pushed_at : null,
+        });
+    if (list.length < 100) break;
+  }
+  return out.sort((a, b) => (b.pushedAt ?? "").localeCompare(a.pushedAt ?? ""));
+}

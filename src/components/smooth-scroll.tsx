@@ -5,7 +5,8 @@ import { useEffect } from "react";
 import "locomotive-scroll/dist/locomotive-scroll.css";
 
 /** Locomotive Scroll v5 (Lenis, native scroll underneath) — so sticky, IntersectionObserver and useScroll keep working. */
-export function SmoothScroll() {
+/** prevent: CSS selector whose elements (and their children) keep native scrolling, e.g. dialogs and listboxes. */
+export function SmoothScroll({ prevent }: { prevent?: string } = {}) {
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -15,13 +16,15 @@ export function SmoothScroll() {
     import("locomotive-scroll").then(({ default: LocomotiveScroll }) => {
       if (cancelled) return;
       // anchors: Lenis smooth-scrolls in-page #links, so the navbar needs no special handling
-      instance = new LocomotiveScroll({ lenisOptions: { lerp: 0.1, anchors: true } });
+      instance = new LocomotiveScroll({
+        lenisOptions: { lerp: 0.1, anchors: true, prevent: prevent ? (node: HTMLElement) => !!node.closest?.(prevent) : undefined },
+      });
     });
     return () => {
       cancelled = true;
       instance?.destroy();
     };
-  }, [reduce]);
+  }, [reduce, prevent]);
 
   return null;
 }
