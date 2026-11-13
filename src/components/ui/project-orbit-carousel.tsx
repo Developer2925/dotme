@@ -35,8 +35,8 @@ export type OrbitItem = {
   tags: string[];
   /** Small image for the strip; falls back to `image`. */
   thumb?: string;
-  /** A real screenshot: shown as a cropped landscape card instead of the transparent preview card. */
-  photo?: boolean;
+  /** A real screenshot instead of the transparent preview card: "wide" crops to a landscape card, "tall" shows a phone screen whole. */
+  photo?: "wide" | "tall";
   /** Arc + badge colour (hex or rgb()). */
   accent: string;
   /** Case-study page for this item. */
@@ -88,6 +88,7 @@ const CSS =
   ".dsh-orbit>img{display:block;width:245px;height:245px;max-width:none;object-fit:contain;user-select:none;-webkit-user-drag:none;" +
   "filter:drop-shadow(0 16px 22px rgba(0,0,0,.25)) drop-shadow(0 3px 5px rgba(0,0,0,.12))}" +
   ".dsh-orbit>img.dsh-photo{height:170px;margin-top:38px;object-fit:cover;object-position:top;border-radius:18px;filter:none;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}" +
+  ".dsh-orbit>img.dsh-tall{width:auto;height:245px;margin:0 auto;object-fit:contain;border-radius:22px}" +
   ".dsh-head{position:absolute;left:388px;top:96px;width:330px;height:150px}" +
   ".dsh-hd{position:absolute;inset:0;visibility:hidden}" +
   ".dsh-eye{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--chart-1);margin:0 0 4px 2px}" +
@@ -125,6 +126,7 @@ const CSS =
   ".dsh-th img{width:56px;height:56px;max-width:none;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));transition:transform .45s}" +
   ".dsh-th .dsh-btn[aria-current] img{transform:scale(1.06)}" +
   ".dsh-th img.dsh-photo{width:64px;height:42px;margin-top:7px;object-fit:cover;object-position:top;border-radius:8px;filter:none}" +
+  ".dsh-th img.dsh-tall{width:26px;height:56px;margin-top:0;object-fit:contain;border-radius:5px}" +
   ".dsh-th span{font-size:10px;line-height:1.25;text-align:center;font-weight:500;color:color-mix(in oklab,var(--foreground) 78%,transparent);max-width:78px}" +
   ".dsh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   "@container (max-width:639px){" +
@@ -133,6 +135,7 @@ const CSS =
   ".dsh-plates{position:relative;left:auto;top:auto;width:min(46vw,26svh);height:min(46vw,26svh)}" +
   ".dsh-orbit>img{width:100%;height:100%}" +
   ".dsh-orbit>img.dsh-photo{height:72%;margin-top:14%}" +
+  ".dsh-orbit>img.dsh-tall{height:100%;margin:0 auto}" +
   ".dsh-head{position:relative;left:auto;top:auto;width:100%;height:118px;margin-top:8px}" +
   ".dsh-hd{text-align:center;transform:scale(.78);transform-origin:50% 0}" +
   ".dsh-card{position:relative;left:auto;top:auto;width:100%;max-width:420px;margin-top:6px}" +
@@ -144,6 +147,8 @@ const CSS =
 const HIDE_1 = "inset(0% 0% 0% 100%)";
 const HIDE_2 = "inset(0% 100% 0% 0%)";
 const SHOW = "inset(0% 0% 0% 0%)";
+
+const photoClass = (photo: OrbitItem["photo"]) => (photo === "tall" ? "dsh-photo dsh-tall" : photo ? "dsh-photo" : undefined);
 
 export function ProjectOrbitCarousel({ items, labels, height = "100svh", header, className }: Props) {
   const n = items.length;
@@ -347,7 +352,7 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
             {items.map((d, i) => (
               <div key={d.label} ref={(el) => void (orbits.current[i] = el)} className="dsh-orbit" aria-hidden={i !== index}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- inline SVG data URIs, nothing for next/image to optimise */}
-                <img src={d.image} alt={d.alt} width={245} height={245} draggable={false} className={d.photo ? "dsh-photo" : undefined} />
+                <img src={d.image} alt={d.alt} width={245} height={245} draggable={false} className={photoClass(d.photo)} />
               </div>
             ))}
           </div>
@@ -419,7 +424,7 @@ export function ProjectOrbitCarousel({ items, labels, height = "100svh", header,
                   <div key={d.label} className="dsh-th">
                     <button type="button" className="dsh-btn" aria-current={i === index ? "true" : undefined} onClick={() => go(i)}>
                       {/* eslint-disable-next-line @next/next/no-img-element -- same data URI as the plate */}
-                      <img src={d.thumb ?? d.image} alt="" width={56} height={56} draggable={false} className={d.photo ? "dsh-photo" : undefined} />
+                      <img src={d.thumb ?? d.image} alt="" width={56} height={56} draggable={false} className={photoClass(d.photo)} />
                       <span>{d.label}</span>
                     </button>
                   </div>

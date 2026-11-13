@@ -54,7 +54,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           // uploaded cover, else the empty preview card (decorative: the title is the heading next to it)
           image: p.cover ? `/media/${p.cover.id}` : preview(accent),
           thumb: p.cover ? `/media/${p.cover.id}?s=thumb` : undefined,
-          photo: !!p.cover,
+          photo: p.cover ? (p.cover.h > p.cover.w ? ("tall" as const) : ("wide" as const)) : undefined,
           alt: p.cover ? pick(p.cover.alt, locale) || p.title : "",
           eyebrow: `${n} · ${p.year}`,
           badge: n,
