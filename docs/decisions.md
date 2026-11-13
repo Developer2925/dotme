@@ -166,3 +166,20 @@ Spec: `docs/superpowers/specs/2026-11-13-portfolio-manager-design.md`. Plan: `do
 - Admin: sidebar sticky on desktop with logo (the site icon) and name; Locomotive/Lenis smooth scroll reused via `SmoothScroll`, which now takes a `prevent` selector so dialogs and listboxes scroll natively; scrollbar hidden like the public site; `suppressHydrationWarning` on admin `<html>`/`<body>` (browser extensions such as ColorZilla inject attributes there).
 - Audit (guidance, diff-scoped): no new mutation or route; the only new GitHub call is server-side, admin-only, read-only and fixed to `api.github.com`. No findings.
 - Versions: rollback only had targets from the second publish on, so after one publish nothing was offered. Added "Built-in content → Restore" (rollback id `builtin` publishes the seed) and a hint when only one version exists. Test: `src/app/admin/rollback.test.ts` (restores seed; unknown ids write nothing). Audit (guidance, diff-scoped): the new id is a fixed literal, still behind `requireAdmin()`; no findings.
+
+## Project images (2026-11-13)
+
+Spec `docs/superpowers/specs/2026-11-13-project-images-design.md`, plan `docs/superpowers/plans/2026-11-13-project-images.md`.
+
+**Decisions**
+- Storage: MongoDB GridFS bucket `images` in the existing Atlas database (no new vendor/secret). One logical image = `<id>-full.webp` (≤1600 px) + `<id>-thumb.webp` (≤480 px), linked by `metadata.imageId` (24-hex).
+- Every upload is decoded and re-encoded with `sharp` 0.35.5 (pinned, direct dependency): only JPEG/PNG/WebP by decoded format (browser type/name ignored), 8 MB, 40 MP cap, EXIF orientation applied, all metadata dropped (verified: a JPEG with GPS EXIF comes out with none).
+- Upload is a route handler (`POST /admin/upload`), not a server action, because server actions default to a 1 MB body. Order: `requireAdmin()` → same-origin `Origin` → multipart + size (header and actual bytes, capped stream) → one file → `processImage` → store.
+- `/media/[id]`: published images public with `immutable` caching; ids only referenced by drafts are served to the owner (`private, no-store`) and 404 to everyone else. `/media` is excluded from the locale middleware.
+- Content: `project.cover` (`ImageRef | null`) and `project.gallery` (≤ 8) with schema defaults, so content saved before this change keeps parsing; the admin page now uses the parsed draft. Publish fails if a referenced image is missing from storage.
+- Cleanup (Versions page): deletes images referenced by neither the draft nor the last 10 versions and older than 24 h.
+- Public: covers replace the empty preview card in the carousel (cropped landscape, `?s=thumb` in the strip); case studies show the cover header and a gallery grid with a native `<dialog>` viewer.
+
+**Verification**: 184 unit tests; GridFS store test on a throwaway Atlas database (dropped). Live run (dev, real Atlas, owner session): 2400×1500 PNG → 1600×1000 WebP (9 KB) + 480 px thumb, served privately to the owner and 404 to a visitor; disguised SVG → 415; editor upload shows the preview and EN/JA alt fields. Both test uploads deleted afterwards (images left: 0); the draft was not modified.
+
+**Security audit (full, inline, diff `main..project-images`)**: upload without session → 403 (live), foreign/missing Origin → 403, oversize declared/actual → 413, SVG/GIF/HTML/truncated/48 MP → 415 (tests); media ids regex-bound, traversal → 404 (live), fixed `image/webp` + `nosniff`; alt text rendered as attributes only; no HTML sinks; `npm audit` 0. Confirmed findings: none. Informational: image ids are MongoDB ObjectIds (time-ordered, guessable); harmless because unpublished ids 404 for visitors whatever the guess, but a CDN may keep serving an image for a while after it is unpublished (immutable cache). Not covered: `next build` (dev server was running), Lighthouse with real covers, Safari/Firefox, HEIC (refused by design).

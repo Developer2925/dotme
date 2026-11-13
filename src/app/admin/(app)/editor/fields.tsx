@@ -6,15 +6,15 @@ import type { CustomField, Localized } from "@/lib/content/schema";
 
 export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().replaceAll("-", "").slice(0, 10)}`;
 
-type LTextProps = { label: string; value: Localized; onChange: (v: Localized) => void; max: number; multiline?: boolean };
+type LTextProps = { label: string; value: Localized; onChange: (v: Localized) => void; max: number; multiline?: boolean; optionalEn?: boolean };
 
 /** EN and JA side by side (stacked on mobile). EN required; empty JA only warns. */
-export function LText({ label, value, onChange, max, multiline }: LTextProps) {
+export function LText({ label, value, onChange, max, multiline, optionalEn }: LTextProps) {
   return (
     <fieldset className="grid gap-3 sm:grid-cols-2">
       <legend className="mb-2 text-sm font-medium">{label}</legend>
       {(["en", "ja"] as const).map((lang) => (
-        <TextField key={lang} value={value[lang]} onChange={(v) => onChange({ ...value, [lang]: v })} isRequired={lang === "en"} maxLength={max}>
+        <TextField key={lang} value={value[lang]} onChange={(v) => onChange({ ...value, [lang]: v })} isRequired={lang === "en" && !optionalEn} maxLength={max}>
           <Label className="text-xs uppercase text-muted">
             <span className="sr-only">{label} </span>
             {lang}
@@ -125,7 +125,8 @@ type ItemListProps<T> = {
   title: string;
   items: T[];
   onChange: (items: T[]) => void;
-  create: () => T;
+  /** Omit when items are added some other way (e.g. by an uploader); the Add button is then hidden. */
+  create?: () => T;
   name: (item: T) => string;
   render: (item: T, set: (next: T) => void) => React.ReactNode;
   max: number;
@@ -144,9 +145,11 @@ export function ItemList<T>({ title, items, onChange, create, name, render, max 
         <h3 className="text-base font-semibold">
           {title} <span className="text-sm font-normal text-muted">{items.length}/{max}</span>
         </h3>
-        <Button size="sm" variant="secondary" isDisabled={items.length >= max} onPress={() => onChange([...items, create()])}>
-          Add
-        </Button>
+        {create && (
+          <Button size="sm" variant="secondary" isDisabled={items.length >= max} onPress={() => onChange([...items, create()])}>
+            Add
+          </Button>
+        )}
       </div>
       {items.map((item, i) => {
         const label = name(item) || "Untitled";

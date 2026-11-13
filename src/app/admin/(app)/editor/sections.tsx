@@ -2,6 +2,7 @@
 
 import type { IconKey } from "@/content/icon-keys";
 import type { SiteContent } from "@/lib/content/schema";
+import { CoverField, GalleryField } from "./images";
 import { CustomFields, IconPick, ItemList, LList, LText, Pick, Tags, Text, newId } from "./fields";
 
 const E = () => ({ en: "", ja: "" });
@@ -91,6 +92,8 @@ export function ProjectsEditor({ c, edit }: P) {
             <LText label="Summary" value={p.summary} onChange={(summary) => set({ ...p, summary })} max={200} />
             <LText label="Description" value={p.description} onChange={(description) => set({ ...p, description })} max={2000} multiline />
             <Tags label="Stack" value={p.stack} onChange={(stack) => set({ ...p, stack })} />
+            <CoverField value={p.cover} onChange={(cover) => set({ ...p, cover })} />
+            <GalleryField value={p.gallery} onChange={(gallery) => set({ ...p, gallery })} />
             <CustomFields value={p.custom} onChange={(custom) => set({ ...p, custom })} />
           </div>
         )}
