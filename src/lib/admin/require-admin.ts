@@ -1,4 +1,18 @@
-// temporary stub; replaced when Auth.js lands
-export async function isAdmin() {
-  return false;
+import { auth } from "@/auth";
+import { isAllowed, type AdminIdentity } from "./allow";
+
+export class AdminError extends Error {}
+
+/** The security boundary: call at the top of every admin page, server action and route handler. */
+export async function requireAdmin(): Promise<AdminIdentity> {
+  const session = await auth().catch(() => null); // missing AUTH_SECRET etc. fails closed
+  if (!session?.admin || !isAllowed(session.admin)) throw new AdminError("forbidden");
+  return session.admin;
+}
+
+export async function isAdmin(): Promise<boolean> {
+  return requireAdmin().then(
+    () => true,
+    () => false,
+  );
 }
