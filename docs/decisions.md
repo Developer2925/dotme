@@ -205,3 +205,7 @@ The section links now use the "Nimbus Liquid Navbar" component (`src/components/
 ## Language and theme in the water style (2026-11-13)
 
 On desktop (`md:` and up) the language and theme controls are two more `LiquidNavbar` instances beside the section pill: language (`EN` / `日本語`, drop on the current locale, selecting one routes to the other locale) and theme (sun / moon icons, drop on the resolved theme). Both move the drop at once and let the route or theme follow. Below `md` the compact glass pill stays (CSS switch for language, icon button for theme, menu), because three water pills would not fit a phone and the component hides labels there. New dictionary keys `toggles.languageName`, `toggles.light`, `toggles.dark` (EN and JA). Cost: three WebGL water shaders on desktop instead of one, each paused off-screen; not measured against the Lighthouse budget. Clicking the already-selected item does nothing (two-state selectors, not toggles). Checked in the browser: theme to light (tone follows), language to `/ja` (labels localized). Not checked: Safari, Firefox, keyboard arrows across pills.
+
+## Language switch loader: tried, removed (2026-11-13)
+
+A spinner (then a top progress bar) for the language switch was built and removed at the owner's request: the switch is fast enough (about 0.3 s in dev) that the loader only flashed. Reverted in the commit that follows `4bdc8b2`.
