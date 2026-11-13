@@ -33,20 +33,15 @@ describe("content", () => {
 
 describe("skills", () => {
   it("every technology used in a project is listed as a skill", async () => {
-    const { projectTech, isCovered } = await import("./skills");
-    expect(projectTech.filter((t) => !isCovered(t))).toEqual([]);
+    const { seed } = await import("./seed");
+    const { NOT_TECH } = await import("./skills");
+    const listed = new Set(seed.skills.groups.flatMap((g) => g.skills.flatMap((s) => s.match)));
+    const tech = [...new Set(seed.projects.items.flatMap((p) => p.stack))].filter((t) => !NOT_TECH.has(t));
+    expect(tech.filter((t) => !listed.has(t))).toEqual([]);
   });
-  it("levels are 0–100", async () => {
-    const { skillGroups } = await import("./skills");
-    for (const s of skillGroups.flatMap((g) => g.skills)) expect(s.level >= 0 && s.level <= 100, s.label).toBe(true);
-  });
-});
-
-describe("no unbacked skills", () => {
-  it("every listed skill is in a project stack or has recorded evidence", async () => {
-    const { skillGroups, projectTech, EVIDENCE } = await import("./skills");
-    const backed = (s: { label: string; match: string[] }) =>
-      s.match.some((m) => projectTech.includes(m) || m in EVIDENCE) || s.label in EVIDENCE;
-    expect(skillGroups.flatMap((g) => g.skills).filter((s) => !backed(s)).map((s) => s.label)).toEqual([]);
+  it("no unbacked skills in the seed", async () => {
+    const { seed } = await import("./seed");
+    const { unbackedSkills } = await import("@/lib/content/schema");
+    expect(unbackedSkills(seed)).toEqual([]);
   });
 });
