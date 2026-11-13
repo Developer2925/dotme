@@ -1,17 +1,23 @@
 "use client";
 
 import { motion } from "motion/react";
+import { Details } from "@/components/details";
+import type { ResolvedField } from "@/lib/content/resolve";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { Reveal } from "../reveal";
 import { SectionHeading } from "../section-heading";
 
-export type SkillGroupItem = { title: string; skills: { label: string; mask: string | null; level: number; projects: number }[] };
+export type SkillGroupItem = {
+  title: string;
+  details?: ResolvedField[];
+  skills: { label: string; mask: string | null; level: number; projects: number; details?: ResolvedField[] }[];
+};
 
-type Props = { groups: SkillGroupItem[]; title: string; kicker: string; t: Dictionary["skillsUi"]; children?: React.ReactNode };
+type Props = { groups: SkillGroupItem[]; title: string; kicker: string; t: Dictionary["skillsUi"]; details?: ResolvedField[]; children?: React.ReactNode };
 
 const tierOf = (level: number, tiers: string[]) => tiers[level >= 85 ? 3 : level >= 70 ? 2 : level >= 50 ? 1 : 0];
 
-export function Skills({ groups, title, kicker, t, children }: Props) {
+export function Skills({ groups, title, kicker, t, details, children }: Props) {
   const tiers = t.tiers.split("|");
   return (
     <div className="mx-auto max-w-7xl px-6 py-28 md:px-12 md:py-36">
@@ -59,13 +65,16 @@ export function Skills({ groups, title, kicker, t, children }: Props) {
                       transition={{ duration: 0.9, delay: 0.04 * i, ease: [0.23, 1, 0.32, 1] }}
                     />
                   </div>
+                  <Details fields={s.details} className="col-span-3" />
                 </li>
               ))}
             </ul>
+            <Details fields={g.details} className="mt-4" />
           </Reveal>
         ))}
       </div>
       <p className="mt-8 font-mono text-[11px] text-muted-foreground">{t.note}</p>
+      <Details fields={details} className="mt-10" />
       {children}
     </div>
   );

@@ -1,17 +1,16 @@
-import { EMAIL, SOCIALS } from "@/content/links";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { iconMask } from "@/lib/icon-mask";
-import github from "thesvg/github";
-import instagram from "thesvg/instagram";
-import linkedin from "thesvg/linkedin";
+import { Details } from "@/components/details";
+import type { ResolvedField } from "@/lib/content/resolve";
 import { Reveal } from "../reveal";
 import { SectionHeading } from "../section-heading";
 import { ContactForm } from "./contact-form";
 
-const ICONS = { github, linkedin, instagram };
+export type SocialItem = { id: string; label: string; handle: string; href: string; mask: string | null };
 
-export function Contact({ t, title, locale }: { t: Dictionary["contact"]; title: string; locale: Locale }) {
+type Props = { t: Dictionary["contact"]; title: string; locale: Locale; email: string; socials: SocialItem[]; details?: ResolvedField[] };
+
+export function Contact({ t, title, locale, email, socials, details }: Props) {
   return (
     <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-6 py-28 md:px-12 md:py-36">
       <SectionHeading index="06" title={title} kicker={t.kicker} />
@@ -25,7 +24,7 @@ export function Contact({ t, title, locale }: { t: Dictionary["contact"]; title:
             <ul className="mt-4 divide-y border-y">
               <li>
                 <a
-                  href={`mailto:${EMAIL}`}
+                  href={`mailto:${email}`}
                   data-cursor="Write"
                   className="flex items-center gap-4 py-4 transition-colors duration-150 hover-fine:text-coral"
                 >
@@ -34,11 +33,10 @@ export function Contact({ t, title, locale }: { t: Dictionary["contact"]; title:
                     <path d="m3.5 7 8.5 6 8.5-6" />
                   </svg>
                   <span className="text-base">{t.emailLabel}</span>
-                  <span className="ml-auto font-mono text-xs text-muted-foreground">{EMAIL}</span>
+                  <span className="ml-auto font-mono text-xs text-muted-foreground">{email}</span>
                 </a>
               </li>
-              {SOCIALS.map((s) => {
-                const mask = iconMask(ICONS[s.id]);
+              {socials.map((s) => {
                 return (
                   <li key={s.id}>
                     <a
@@ -48,11 +46,15 @@ export function Contact({ t, title, locale }: { t: Dictionary["contact"]; title:
                       data-cursor="Open"
                       className="flex items-center gap-4 py-4 transition-colors duration-150 hover-fine:text-coral"
                     >
-                      <span
-                        aria-hidden
-                        style={{ maskImage: mask, WebkitMaskImage: mask }}
-                        className="size-5 shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
-                      />
+                      {s.mask ? (
+                        <span
+                          aria-hidden
+                          style={{ maskImage: s.mask, WebkitMaskImage: s.mask }}
+                          className="size-5 shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
+                        />
+                      ) : (
+                        <span aria-hidden className="size-5 shrink-0" />
+                      )}
                       <span className="text-base">{s.label}</span>
                       <span className="ml-auto font-mono text-xs text-muted-foreground">{s.handle}</span>
                     </a>
@@ -60,6 +62,7 @@ export function Contact({ t, title, locale }: { t: Dictionary["contact"]; title:
                 );
               })}
             </ul>
+            <Details fields={details} className="mt-8" />
           </Reveal>
         </div>
         <Reveal delay={0.05}>
@@ -71,11 +74,11 @@ export function Contact({ t, title, locale }: { t: Dictionary["contact"]; title:
           <p>{t.footer}</p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             <li>
-              <a href={`mailto:${EMAIL}`} className="transition-colors duration-150 hover-fine:text-foreground">
-                {EMAIL}
+              <a href={`mailto:${email}`} className="transition-colors duration-150 hover-fine:text-foreground">
+                {email}
               </a>
             </li>
-            {SOCIALS.map((s) => (
+            {socials.map((s) => (
               <li key={s.id}>
                 <a
                   href={s.href}

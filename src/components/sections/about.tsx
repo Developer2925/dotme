@@ -1,8 +1,10 @@
+import { Details } from "@/components/details";
+import type { ResolvedField } from "@/lib/content/resolve";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { Reveal } from "../reveal";
 import { SectionHeading } from "../section-heading";
 
-export function About({ t, title }: { t: Dictionary["about"]; title: string }) {
+export function About({ t, title, details }: { t: Dictionary["about"]; title: string; details?: ResolvedField[] }) {
   const facts = [
     [t.basedLabel, t.based],
     [t.languagesLabel, t.languages],
@@ -29,6 +31,7 @@ export function About({ t, title }: { t: Dictionary["about"]; title: string }) {
             </Reveal>
           ))}
         </dl>
+        <Details fields={details} className="md:col-span-2" />
       </div>
     </div>
   );

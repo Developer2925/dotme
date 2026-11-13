@@ -1,28 +1,33 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Details } from "@/components/details";
 import { TransitionLink } from "@/components/transition/transition-provider";
-import { projects } from "@/content/projects";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { getContent, getPublishedContent } from "@/lib/content/get-content";
+import { pick, resolveFields } from "@/lib/content/resolve";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
-export const dynamicParams = false;
+export const dynamicParams = true; // projects added in the manager render on first request
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const projects = (await getPublishedContent()).projects.items;
   return locales.flatMap((locale) => projects.map((p) => ({ locale, slug: p.slug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
+  const projects = (await getContent()).projects.items;
   const project = projects.find((p) => p.slug === slug);
   if (!isLocale(locale) || !project) return {};
-  return { title: `${project.title} — Om Dhakulkar`, description: project.summary[locale] };
+  return { title: `${project.title} — Om Dhakulkar`, description: pick(project.summary, locale) };
 }
 
 export default async function CaseStudy({ params }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
+  const projects = (await getContent()).projects.items;
   const index = projects.findIndex((p) => p.slug === slug);
   if (index < 0) notFound();
   const project = projects[index];
@@ -48,7 +53,7 @@ export default async function CaseStudy({ params }: Props) {
         {String(index + 1).padStart(2, "0")} · {project.year}
       </p>
       <h1 className="mt-4 font-serif text-5xl leading-[1.05] tracking-tight md:text-7xl">{project.title}</h1>
-      <p className="mt-6 max-w-2xl text-xl text-muted-foreground">{project.summary[locale]}</p>
+      <p className="mt-6 max-w-2xl text-xl text-muted-foreground">{pick(project.summary, locale)}</p>
 
       <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border">
         {facts.map(([k, v]) => (
@@ -61,7 +66,7 @@ export default async function CaseStudy({ params }: Props) {
 
       <section className="mt-14">
         <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{c.overview}</h2>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed">{project.description[locale]}</p>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed">{pick(project.description, locale)}</p>
       </section>
 
       <section className="mt-12">
@@ -74,6 +79,8 @@ export default async function CaseStudy({ params }: Props) {
           ))}
         </ul>
       </section>
+
+      <Details fields={resolveFields(project.custom, locale)} className="mt-12" />
 
       <p className="mt-12 rounded-2xl border border-dashed p-6 text-sm text-muted-foreground">{c.notes}</p>
 

@@ -4,16 +4,19 @@ import { motion, useMotionValueEvent } from "motion/react";
 import { useState } from "react";
 import { activeStep } from "@/hooks/scroll-math";
 import { useScrollTrack } from "@/hooks/use-scroll-track";
+import { Details } from "@/components/details";
+import type { ResolvedField } from "@/lib/content/resolve";
 import { SectionHeading } from "../section-heading";
 
-export type StepItem = { school: string; degree: string; period: string; note: string };
+export type StepItem = { school: string; degree: string; period: string; note: string; details?: ResolvedField[] };
 
-export function Education({ steps, title, kicker }: { steps: StepItem[]; title: string; kicker: string }) {
+export function Education({ steps, title, kicker, details }: { steps: StepItem[]; title: string; kicker: string; details?: ResolvedField[] }) {
   const { wrapper, track, x, progress, distance, pinned } = useScrollTrack();
   const [active, setActive] = useState(0);
   useMotionValueEvent(progress, "change", (p) => setActive(activeStep(p, steps.length)));
 
   return (
+    <>
     <div ref={wrapper} style={pinned ? { height: `calc(100svh + ${distance}px)` } : undefined} className="relative">
       <div className={pinned ? "sticky top-0 flex h-svh flex-col justify-center overflow-clip py-10" : "py-24"}>
         <div className="mx-auto w-full max-w-7xl px-6 md:px-12">
@@ -53,11 +56,18 @@ export function Education({ steps, title, kicker }: { steps: StepItem[]; title: 
                 <h3 className="mt-4 font-serif text-3xl tracking-tight md:text-4xl">{s.degree}</h3>
                 <p className="mt-2 text-muted-foreground">{s.school}</p>
                 <p className="mt-6 text-sm leading-relaxed">{s.note}</p>
+                <Details fields={s.details} className="mt-4" />
               </li>
             ))}
           </motion.ul>
         </div>
       </div>
     </div>
+    {details?.length ? (
+      <div className="mx-auto max-w-7xl px-6 pb-16 md:px-12">
+        <Details fields={details} />
+      </div>
+    ) : null}
+    </>
   );
 }

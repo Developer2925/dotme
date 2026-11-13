@@ -17,7 +17,17 @@ const readPublished = unstable_cache(async () => (await getContentStore())?.late
   tags: [CONTENT_TAG],
 });
 
-/** Draft (admin preview only) → latest published → seed. Never throws. */
+/** Latest published content or the seed. Safe outside a request (generateStaticParams). Never throws. */
+export async function getPublishedContent(): Promise<SiteContent> {
+  try {
+    return usable(await readPublished()) ?? seed;
+  } catch (e) {
+    console.error("content: read failed, using seed", e);
+    return seed;
+  }
+}
+
+/** Draft (admin preview only) → latest published → seed. Request scope only. Never throws. */
 export async function getContent(): Promise<SiteContent> {
   try {
     // draftMode() is static-safe; isAdmin() reads cookies, so it only runs inside an active preview
@@ -26,9 +36,8 @@ export async function getContent(): Promise<SiteContent> {
       const parsed = draft && usable(draft.data);
       if (parsed) return parsed;
     }
-    return usable(await readPublished()) ?? seed;
   } catch (e) {
-    console.error("content: read failed, using seed", e);
-    return seed;
+    console.error("content: draft read failed", e);
   }
+  return getPublishedContent();
 }

@@ -3,6 +3,8 @@
 import { motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
+import { Details } from "@/components/details";
+import type { ResolvedField } from "@/lib/content/resolve";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { useIdleReady } from "@/hooks/use-idle-ready";
 import { trackHeight } from "../ui/orbit-math";
@@ -14,9 +16,9 @@ const ProjectOrbitCarousel = dynamic(() => import("../ui/project-orbit-carousel"
 
 export type ProjectItem = OrbitItem & { kind: "professional" | "personal" };
 
-type Props = { items: ProjectItem[]; t: Dictionary["projects"]; title: string };
+type Props = { items: ProjectItem[]; t: Dictionary["projects"]; title: string; details?: ResolvedField[] };
 
-export function Projects({ items, t, title }: Props) {
+export function Projects({ items, t, title, details }: Props) {
   const idle = useIdleReady();
   const [kind, setKind] = useState<ProjectItem["kind"]>("professional");
   const list = useMemo(() => items.filter((p) => p.kind === kind), [items, kind]);
@@ -65,8 +67,16 @@ export function Projects({ items, t, title }: Props) {
   );
 
   // Until idle: same-height placeholder (no layout shift) with the header and a text list for crawlers and screen readers
+  // section-level custom fields sit under the pinned carousel
+  const extra = details?.length ? (
+    <div className="mx-auto max-w-7xl px-6 pb-16 md:px-12">
+      <Details fields={details} />
+    </div>
+  ) : null;
+
   if (!idle) {
     return (
+      <>
       <div className="relative w-full" style={{ height: trackHeight(list.length) }}>
         <div className="sticky top-0 h-svh overflow-hidden bg-background">
           <div className="absolute inset-x-0 top-0 z-[2]">{header}</div>
@@ -81,9 +91,16 @@ export function Projects({ items, t, title }: Props) {
           </ul>
         </div>
       </div>
+      {extra}
+      </>
     );
   }
 
   // key: a new list rebuilds the carousel and its ScrollTrigger
-  return <ProjectOrbitCarousel key={kind} items={list} labels={labels} header={header} />;
+  return (
+    <>
+      <ProjectOrbitCarousel key={kind} items={list} labels={labels} header={header} />
+      {extra}
+    </>
+  );
 }

@@ -2,12 +2,14 @@
 
 import { motion } from "motion/react";
 import { useElementProgress } from "@/hooks/use-scroll-track";
+import { Details } from "@/components/details";
+import type { ResolvedField } from "@/lib/content/resolve";
 import { Reveal } from "../reveal";
 import { SectionHeading } from "../section-heading";
 
-export type RoleItem = { company: string; title: string; period: string; place: string; points: string[] };
+export type RoleItem = { company: string; title: string; period: string; place: string; points: string[]; details?: ResolvedField[] };
 
-export function Experience({ roles, title, kicker }: { roles: RoleItem[]; title: string; kicker: string }) {
+export function Experience({ roles, title, kicker, details }: { roles: RoleItem[]; title: string; kicker: string; details?: ResolvedField[] }) {
   const { ref, progress } = useElementProgress(0.65);
 
   return (
@@ -40,10 +42,12 @@ export function Experience({ roles, title, kicker }: { roles: RoleItem[]; title:
                     ))}
                   </ul>
                 )}
+                <Details fields={r.details} className="mt-4" />
               </Reveal>
             </li>
           ))}
         </ol>
+        <Details fields={details} className="mt-14" />
       </div>
     </div>
   );
