@@ -325,3 +325,9 @@ Search Console's issue is "Deceptive pages" with no sample URLs (whole site). Th
 **Admin theme.** The admin root no longer hard-codes `class="dark" data-theme="dark"`; `next-themes` sets both (HeroUI reads either), default dark, sharing the public site's stored preference. A "Light theme" / "Dark theme" button sits in the sidebar. Checked: switching sets `light` / `data-theme="light"` and back.
 
 **Security review (inline, diff-scoped):** new server actions call `requireAdmin` and validate input; the catalog builds file paths only from names matching the slug pattern (no `/`, `.` or `..`), so no path traversal; icon SVGs come from the installed package and are used only as CSS mask images (data URIs), never inserted as markup; uploaded icons go through the existing upload checks and are served only as images; `img:` references accept a 24-hex id only. Findings: none. Not covered: an end-to-end icon upload (it would have stored an image in the dev database), the live Render deploy.
+
+## Upload limit 4 MB, for Vercel (2026-11-14)
+
+Moving hosting from Render (free instances sleep after 15 minutes and show a loading page for about a minute) to Vercel. Vercel functions reject request bodies over 4.5 MB, so the 8 MB screenshot limit would fail there with a platform 413 before our route ran. `LIMITS.bytes` is now 4 MiB; with the 64 KB multipart allowance the largest accepted body is 4,259,840 bytes. A test pins that sum under 4.5 MB. The editor's client-side check and messages say 4 MB. Images are re-encoded to WebP at 1600 px, so stored images are unchanged; only very large originals now need resizing before upload.
+
+**Security review (inline, diff-scoped):** only a lower size bound changed; the bounded reader, origin and admin checks, and decode/re-encode are unchanged. Findings: none. Not covered: the Vercel deploy itself (done by the owner in Vercel's dashboard).

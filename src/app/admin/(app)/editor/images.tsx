@@ -6,10 +6,10 @@ import type { ImageRef } from "@/lib/content/schema";
 import { LText, RemoveButton } from "./fields";
 
 const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
-const MAX = 8 * 1024 * 1024;
+const MAX = 4 * 1024 * 1024; // matches LIMITS.bytes (server); Vercel caps request bodies at 4.5 MB
 const MESSAGES: Record<number, string> = {
   403: "Your session expired. Sign in again.",
-  413: "That file is larger than 8 MB.",
+  413: "That file is larger than 4 MB.",
   415: "Only JPEG, PNG or WebP screenshots can be uploaded.",
   503: "Image storage is unavailable. Try again.",
 };
@@ -69,7 +69,7 @@ function Uploader({ label, onDone, disabled }: { label: string; onDone: (img: Im
         <Button size="sm" variant="secondary" isDisabled={disabled || busy} onPress={() => input.current?.click()}>
           {busy ? "Uploading…" : label}
         </Button>
-        <Description>or drop a JPEG, PNG or WebP here (max 8 MB)</Description>
+        <Description>or drop a JPEG, PNG or WebP here (max 4 MB)</Description>
       </div>
       {busy && (
         <ProgressBar aria-label="Upload progress" value={Math.round(progress * 100)} className="mt-3">

@@ -50,3 +50,9 @@ describe("processImage", () => {
     await expect(processImage(big)).rejects.toBeInstanceOf(ImageError);
   }, 30_000);
 });
+
+describe("LIMITS.bytes", () => {
+  it("keeps a full upload (file + multipart framing) under Vercel's 4.5 MB request body cap", () => {
+    expect(LIMITS.bytes + 64 * 1024).toBeLessThan(4.5 * 1000 * 1000);
+  });
+});

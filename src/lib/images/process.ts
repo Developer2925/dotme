@@ -1,6 +1,6 @@
 import sharp, { type Metadata } from "sharp";
 
-export const LIMITS = { bytes: 8 * 1024 * 1024, pixels: 40_000_000, full: 1600, thumb: 480 } as const;
+export const LIMITS = { bytes: 4 * 1024 * 1024, pixels: 40_000_000, full: 1600, thumb: 480 } as const;
 const FORMATS = new Set(["jpeg", "png", "webp"]);
 
 export class ImageError extends Error {}
