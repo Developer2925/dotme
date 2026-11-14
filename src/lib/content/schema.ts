@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { ICON_KEYS } from "@/content/icon-keys";
 import en from "@/i18n/dictionaries/en";
 import ja from "@/i18n/dictionaries/ja";
 
@@ -17,7 +16,12 @@ const hasScheme = (schemes: string[]) => (u: string) => {
 };
 const httpsUrl = z.string().max(300).refine(hasScheme(["https:"]), "https:// link required");
 const linkHref = z.string().max(300).refine(hasScheme(["https:", "mailto:"]), "https:// or mailto: link required");
-const iconKey = z.enum(ICON_KEYS);
+/**
+ * An icon: one of the original keys or any catalog icon name (lowercase, digits, dashes; the server checks the name
+ * exists before saving), or `img:<id>` for an uploaded icon. Never a URL or markup.
+ */
+export const ICON_REF = /^(?:img:[0-9a-f]{24}|[a-z0-9][a-z0-9-]{0,62})$/;
+const iconKey = z.string().regex(ICON_REF);
 
 export const customValue = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("text"), text: localized(600) }),

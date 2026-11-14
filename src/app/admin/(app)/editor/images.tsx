@@ -15,7 +15,7 @@ const MESSAGES: Record<number, string> = {
 };
 
 /** XHR rather than fetch: it reports upload progress. */
-function upload(file: File, onProgress: (p: number) => void): Promise<ImageRef> {
+export function upload(file: File, onProgress: (p: number) => void): Promise<ImageRef> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/admin/upload");

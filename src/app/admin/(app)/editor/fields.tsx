@@ -1,7 +1,6 @@
 "use client";
 
 import { AlertDialog, Button, Description, Input, Label, ListBox, Select, TextArea, TextField } from "@heroui/react";
-import type { IconKey } from "@/content/icon-keys";
 import type { CustomField, Localized } from "@/lib/content/schema";
 
 export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().replaceAll("-", "").slice(0, 10)}`;
@@ -81,13 +80,6 @@ export function Pick<T extends string>({ label, value, options, onChange }: Pick
       </Select.Popover>
     </Select>
   );
-}
-
-const NONE = "(none)";
-
-export function IconPick({ value, onChange, keys, allowNone }: { value: IconKey | null; onChange: (v: IconKey | null) => void; keys: readonly IconKey[]; allowNone?: boolean }) {
-  const options = allowNone ? [NONE, ...keys] : [...keys];
-  return <Pick label="Icon" value={value ?? NONE} options={options} onChange={(k) => onChange(k === NONE ? null : (k as IconKey))} />;
 }
 
 /** Destructive actions always ask first. */

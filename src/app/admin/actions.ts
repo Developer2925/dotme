@@ -7,6 +7,7 @@ import { CONTENT_TAG } from "@/lib/content/get-content";
 import { getContentStore } from "@/lib/content/runtime";
 import { draftContent, publishableContent } from "@/lib/content/schema";
 import { imageIdsIn, orphanIds } from "@/lib/images/refs";
+import { unknownIcons } from "@/lib/content/icons";
 import { getImagesDb } from "@/lib/images/runtime";
 import { deleteImages, existingImageIds, listImages } from "@/lib/images/store";
 
@@ -29,6 +30,8 @@ export async function saveDraft(input: unknown, rev: number): Promise<ActionResu
   if (Buffer.byteLength(JSON.stringify(input ?? null)) > MAX_BYTES) return { ok: false, error: "Content is larger than 512 KB" };
   const parsed = draftContent.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Some fields are invalid", issues: issuesOf(parsed.error) };
+  const unknown = unknownIcons(parsed.data);
+  if (unknown.length) return { ok: false, error: "Unknown icon", issues: unknown.map((i) => ({ path: "icon", message: `No icon named "${i}"` })) };
   const r = await (await store()).saveDraft(parsed.data, rev);
   return r.ok ? { ok: true, data: { rev: r.rev } } : { ok: false, error: "Saved elsewhere since you opened this page. Reload to continue." };
 }
@@ -41,6 +44,8 @@ export async function publish(note: unknown): Promise<ActionResult> {
   if (!draft) return { ok: false, error: "Nothing to publish" };
   const parsed = publishableContent.safeParse(draft.data);
   if (!parsed.success) return { ok: false, error: "Fix these before publishing", issues: issuesOf(parsed.error) };
+  const unknown = unknownIcons(parsed.data);
+  if (unknown.length) return { ok: false, error: "Unknown icon", issues: unknown.map((i) => ({ path: "icon", message: `No icon named "${i}"` })) };
   const missing = await missingImages([...imageIdsIn(parsed.data)]);
   if (missing.length)
     return { ok: false, error: "Some images are missing. Upload them again.", issues: missing.map((m) => ({ path: "projects", message: `image ${m}` })) };

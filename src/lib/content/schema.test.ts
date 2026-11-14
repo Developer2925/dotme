@@ -112,3 +112,20 @@ describe("hero.welcome", () => {
     expect(draftContent.safeParse({ ...seed, hero: { ...seed.hero, welcome: { en: "x".repeat(121), ja: "" } } }).success).toBe(false);
   });
 });
+
+describe("icon values", () => {
+  const withSkillIcon = (icon: string | null) => {
+    const c = clone();
+    c.skills.groups[0].skills[0].icon = icon;
+    return draftContent.safeParse(c).success;
+  };
+  it("accepts the original keys, any catalog-style name and an uploaded image", () => {
+    expect(withSkillIcon("react")).toBe(true);
+    expect(withSkillIcon("postgresql")).toBe(true);
+    expect(withSkillIcon("img:" + "a".repeat(24))).toBe(true);
+    expect(withSkillIcon(null)).toBe(true);
+  });
+  it("refuses anything that is not a plain name or an image reference", () => {
+    for (const bad of ["../x", "Postgres", "img:xyz", "a b", "", "x".repeat(70), "javascript:alert(1)"]) expect(withSkillIcon(bad)).toBe(false);
+  });
+});

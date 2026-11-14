@@ -1,4 +1,3 @@
-import { ICON_KEYS } from "@/content/icon-keys";
 import { seed } from "@/content/seed";
 import { requireAdminPage } from "@/lib/admin/require-admin";
 import { usable } from "@/lib/content/get-content";
@@ -22,5 +21,5 @@ export default async function ContentPage() {
     const r = await store.saveDraft(published, stored?.rev ?? 0);
     draft = { data: published, rev: r.ok ? r.rev : (stored?.rev ?? 0) };
   }
-  return <Editor initial={draft.data} rev={draft.rev} published={published} icons={ICON_KEYS} />;
+  return <Editor initial={draft.data} rev={draft.rev} published={published} />;
 }

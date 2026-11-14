@@ -1,15 +1,15 @@
 "use client";
 
-import type { IconKey } from "@/content/icon-keys";
 import type { SiteContent } from "@/lib/content/schema";
 import { CoverField, GalleryField } from "./images";
-import { CustomFields, IconPick, ItemList, LList, LText, Pick, Tags, Text, newId } from "./fields";
+import { CustomFields, ItemList, LList, LText, Pick, Tags, Text, newId } from "./fields";
+import { IconField } from "./icon-field";
 
 const E = () => ({ en: "", ja: "" });
 export type Edit = (fn: (d: SiteContent) => void) => void;
-type P = { c: SiteContent; edit: Edit; icons: readonly IconKey[] };
+type P = { c: SiteContent; edit: Edit };
 
-export function HeroEditor({ c, edit, icons }: P) {
+export function HeroEditor({ c, edit }: P) {
   const h = c.hero;
   return (
     <div className="space-y-8">
@@ -22,12 +22,12 @@ export function HeroEditor({ c, edit, icons }: P) {
         items={h.tools}
         max={12}
         onChange={(v) => edit((d) => void (d.hero.tools = v))}
-        create={() => ({ id: newId("tool"), label: "", icon: icons[0] })}
+        create={() => ({ id: newId("tool"), label: "", icon: "github" })}
         name={(t) => t.label}
         render={(t, set) => (
           <div className="grid gap-4 sm:grid-cols-2">
             <Text label="Label" value={t.label} onChange={(label) => set({ ...t, label })} max={40} />
-            <IconPick value={t.icon} keys={icons} onChange={(icon) => icon && set({ ...t, icon })} />
+            <IconField value={t.icon} onChange={(icon) => icon && set({ ...t, icon })} />
           </div>
         )}
       />
@@ -104,7 +104,7 @@ export function ProjectsEditor({ c, edit }: P) {
   );
 }
 
-export function SkillsEditor({ c, edit, icons }: P) {
+export function SkillsEditor({ c, edit }: P) {
   return (
     <div className="space-y-8">
       <ItemList
@@ -135,7 +135,7 @@ export function SkillsEditor({ c, edit, icons }: P) {
                       onChange={(v) => setS({ ...s, level: Math.max(0, Math.min(100, Math.round(Number(v) || 0))) })}
                       max={3}
                     />
-                    <IconPick value={s.icon} keys={icons} allowNone onChange={(icon) => setS({ ...s, icon })} />
+                    <IconField value={s.icon} allowNone onChange={(icon) => setS({ ...s, icon })} />
                   </div>
                   <Tags label="Counts as (project stack names)" value={s.match} onChange={(match) => setS({ ...s, match })} />
                   <CustomFields value={s.custom} onChange={(custom) => setS({ ...s, custom })} />
@@ -216,7 +216,7 @@ export function EducationEditor({ c, edit }: P) {
   );
 }
 
-export function ContactEditor({ c, edit, icons }: P) {
+export function ContactEditor({ c, edit }: P) {
   return (
     <div className="space-y-8">
       <Text label="Email" type="email" value={c.contact.email} onChange={(v) => edit((d) => void (d.contact.email = v))} max={120} />
@@ -232,7 +232,7 @@ export function ContactEditor({ c, edit, icons }: P) {
             <Text label="Label" value={s.label} onChange={(label) => set({ ...s, label })} max={30} />
             <Text label="Handle" value={s.handle} onChange={(handle) => set({ ...s, handle })} max={60} />
             <Text label="URL (https://)" value={s.href} onChange={(href) => set({ ...s, href })} max={300} />
-            <IconPick value={s.icon} keys={icons} allowNone onChange={(icon) => set({ ...s, icon })} />
+            <IconField value={s.icon} allowNone onChange={(icon) => set({ ...s, icon })} />
           </div>
         )}
       />

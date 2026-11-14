@@ -2,7 +2,6 @@
 
 import { Button } from "@heroui/react";
 import { useEffect, useState, useTransition } from "react";
-import type { IconKey } from "@/content/icon-keys";
 import type { SiteContent } from "@/lib/content/schema";
 import { publish, saveDraft, type Issue } from "../../actions";
 import { PublishDialog } from "./publish-dialog";
@@ -18,9 +17,9 @@ const SECTIONS = [
   ["contact", "Contact", ContactEditor],
 ] as const;
 
-type Props = { initial: SiteContent; rev: number; published: SiteContent; icons: readonly IconKey[] };
+type Props = { initial: SiteContent; rev: number; published: SiteContent };
 
-export function Editor({ initial, rev: initialRev, published: initialPublished, icons }: Props) {
+export function Editor({ initial, rev: initialRev, published: initialPublished }: Props) {
   const [draft, setDraft] = useState(initial);
   const [saved, setSaved] = useState(initial);
   const [published, setPublished] = useState(initialPublished);
@@ -102,7 +101,7 @@ export function Editor({ initial, rev: initialRev, published: initialPublished, 
         ))}
       </nav>
       <section aria-label={SECTIONS.find(([k]) => k === section)![1]}>
-        <Current c={draft} edit={edit} icons={icons} />
+        <Current c={draft} edit={edit} />
       </section>
     </div>
   );
