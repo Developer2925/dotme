@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { scrollInstant } from "../smooth-scroll";
 import { hashTarget, shouldTransition } from "./should-transition";
+import { markJump } from "./jump";
 
 type StartVT = (cb: () => Promise<void>) => unknown;
 
@@ -94,6 +95,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
 
 /** In-page jump: lands on the section at once. A view transition here slid in a snapshot taken before the section's content had revealed, which read as a flicker. */
 function jumpTo(el: HTMLElement, id: string) {
+  markJump();
   scrollInstant(el);
   if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
 }

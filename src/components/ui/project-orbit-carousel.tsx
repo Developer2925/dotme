@@ -71,7 +71,7 @@ const VISIBLE = 4;
 const CSS =
   ".dsh-trk{position:relative;width:100%}" +
   ".dsh-root{position:sticky;top:0;overflow:hidden;width:100%;background:var(--background);color:var(--foreground);" +
-  "font-family:var(--font-sans);container-type:inline-size;-webkit-tap-highlight-color:transparent}" +
+  "font-family:var(--font-sans);container-type:inline-size;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}" +
   ".dsh-root *{box-sizing:border-box}" +
   ".dsh-root:focus-visible{outline:2px solid var(--chart-1);outline-offset:-4px}" +
   ".dsh-header{position:absolute;left:0;right:0;top:0;z-index:2}" +
@@ -130,16 +130,24 @@ const CSS =
   ".dsh-th span{font-size:10px;line-height:1.25;text-align:center;font-weight:500;color:color-mix(in oklab,var(--foreground) 78%,transparent);max-width:78px}" +
   ".dsh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
   "@container (max-width:639px){" +
-  ".dsh-canvas{position:relative;left:auto;top:auto;width:100%;height:auto;transform:none;display:flex;flex-direction:column;align-items:center;padding:110px 16px 18px}" +
-  ".dsh-pager{left:14px;top:248px}" +
-  ".dsh-plates{position:relative;left:auto;top:auto;width:min(46vw,26svh);height:min(46vw,26svh)}" +
+  // Phones: one column that always fits the screen. Header, project title and card keep their height; the image takes
+  // what is left (flex), so on short screens (Galaxy S24 with the address bar: 360×~690) it shrinks instead of the
+  // card being cut off at the bottom. The column itself is set on .dsh-root in the base rule: a container query cannot
+  // style its own container. On desktop every child of .dsh-root is absolutely positioned, so the column is inert there.
+  ".dsh-header{position:relative;flex:none}" +
+  ".dsh-canvas{position:relative;left:auto;top:auto;width:100%;height:auto;flex:1 1 auto;min-height:0;transform:none;display:flex;flex-direction:column;align-items:center;padding:12px 16px 14px}" +
+  ".dsh-pager{left:14px;top:24px}" +
+  ".dsh-plates{position:relative;left:auto;top:auto;flex:1 1 auto;min-height:0;height:auto;width:auto;aspect-ratio:1;max-width:min(46vw,26svh);max-height:min(46vw,26svh)}" +
   ".dsh-orbit>img{width:100%;height:100%}" +
   ".dsh-orbit>img.dsh-photo{height:72%;margin-top:14%}" +
   ".dsh-orbit>img.dsh-tall{height:100%;margin:0 auto}" +
-  ".dsh-head{position:relative;left:auto;top:auto;width:100%;height:118px;margin-top:8px}" +
-  ".dsh-hd{text-align:center;transform:scale(.78);transform-origin:50% 0}" +
-  ".dsh-card{position:relative;left:auto;top:auto;width:100%;max-width:420px;margin-top:6px}" +
-  ".dsh-desc{-webkit-line-clamp:4}" +
+  ".dsh-head{position:relative;left:auto;top:auto;flex:none;width:100%;height:86px;margin-top:6px}" +
+  ".dsh-hd{text-align:center;transform:scale(.62);transform-origin:50% 0}" +
+  ".dsh-card{position:relative;left:auto;top:auto;flex:none;width:100%;max-width:420px;margin-top:4px;padding:14px 16px 16px}" +
+  ".dsh-tabs{margin-bottom:10px}" +
+  ".dsh-rate{display:none}" +
+  ".dsh-desc{-webkit-line-clamp:3}" +
+  ".dsh-open{margin-top:10px}" +
   ".dsh-strip{display:none}" +
   "}" +
   "@media (prefers-reduced-motion:reduce){.dsh-track,.dsh-dot,.dsh-dot i,.dsh-th .dsh-btn,.dsh-th img{transition:none}}";

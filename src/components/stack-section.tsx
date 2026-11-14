@@ -16,19 +16,12 @@ export function StackSection({ id, first, label, className = "", children }: Pro
   const endRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [top, setTop] = useState(0);
-  const [cover, setCover] = useState({ start: Infinity, span: 1 });
 
-  // tall sections stick by their bottom edge, so all their content scrolls past first.
-  // cover.start: scrollY at which the next section starts sliding over this one.
+  // tall sections stick by their bottom edge, so all their content scrolls past first
   useLayoutEffect(() => {
     const el = sectionRef.current;
-    const end = endRef.current;
-    if (!el || !end) return;
-    const measure = () => {
-      setTop(Math.min(0, innerHeight - el.offsetHeight));
-      const endY = end.getBoundingClientRect().top + scrollY;
-      setCover({ start: endY - innerHeight, span: innerHeight });
-    };
+    if (!el) return;
+    const measure = () => setTop(Math.min(0, innerHeight - el.offsetHeight));
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(document.body);
@@ -39,9 +32,15 @@ export function StackSection({ id, first, label, className = "", children }: Pro
     };
   }, []);
 
-  // JS-driven on purpose: Motion's native ViewTimeline path collapsed this range to 0%–0%
+  // How far the next section has slid over this one: 0 while this section's end is at or below the viewport bottom,
+  // 1 once it reaches the top. Read from live layout on every scroll, never from a cached offset: a cached one went stale
+  // when sections above changed height after load, and the dim overlay flashed on after a jump.
+  // JS-driven on purpose: Motion's native ViewTimeline path collapsed this range to 0%–0%.
   const { scrollY: pageY } = useScroll();
-  const progress = useTransform(pageY, (y) => clamp01((y - cover.start) / cover.span));
+  const progress = useTransform(pageY, () => {
+    const end = endRef.current;
+    return end ? clamp01(1 - end.getBoundingClientRect().top / innerHeight) : 0;
+  });
   const scale = useTransform(progress, (p) => 1 - p * 0.08);
   const dim = useTransform(progress, (p) => p * 0.55);
 
@@ -53,8 +52,12 @@ export function StackSection({ id, first, label, className = "", children }: Pro
         ref={sectionRef}
         aria-label={label}
         style={{ top }}
-        className={`sticky overflow-clip bg-background ${
-          first ? "" : "-mt-8 rounded-t-[2rem] border-t shadow-[0_-12px_40px_rgb(0_0_0/var(--shadow-opacity))]"
+        // at least one full screen in view: each later section overlaps the one before by 2rem (-mt-8), so the first needs
+        // 2rem extra to keep the next one's top out of view, and the rest 4rem (2rem under the previous, 2rem under the next)
+        className={`sticky w-full overflow-clip bg-background ${
+          first
+            ? "min-h-[calc(100svh+2rem)]"
+            : "-mt-8 min-h-[calc(100svh+4rem)] rounded-t-[2rem] border-t shadow-[0_-12px_40px_rgb(0_0_0/var(--shadow-opacity))]"
         } ${className}`}
       >
         {/* overflow-clip, not hidden: hidden makes a scroll container and breaks nested sticky tracks */}

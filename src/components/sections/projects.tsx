@@ -1,8 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Details } from "@/components/details";
 import type { ResolvedField } from "@/lib/content/resolve";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -11,8 +10,7 @@ import { trackHeight } from "../ui/orbit-math";
 import type { OrbitItem } from "../ui/project-orbit-carousel";
 import { SectionHeading } from "../section-heading";
 
-// GSAP + ScrollTrigger (~50 KB gzipped) load after the page is idle, not on the critical path
-const ProjectOrbitCarousel = dynamic(() => import("../ui/project-orbit-carousel").then((m) => m.ProjectOrbitCarousel), { ssr: false });
+type Carousel = typeof import("../ui/project-orbit-carousel").ProjectOrbitCarousel;
 
 export type ProjectItem = OrbitItem & { kind: "professional" | "personal" };
 
@@ -20,6 +18,18 @@ type Props = { items: ProjectItem[]; t: Dictionary["projects"]; title: string; d
 
 export function Projects({ items, t, title, details }: Props) {
   const idle = useIdleReady();
+  // GSAP + ScrollTrigger (~50 KB gzipped) load after the page is idle, not on the critical path.
+  // Loaded by hand rather than next/dynamic: that renders nothing while the chunk loads, which collapsed this
+  // section to 0 height for a moment and dragged every section below it (and the scroll position) up and back.
+  const [Carousel, setCarousel] = useState<Carousel | null>(null);
+  useEffect(() => {
+    if (!idle) return;
+    let live = true;
+    import("../ui/project-orbit-carousel").then((m) => live && setCarousel(() => m.ProjectOrbitCarousel));
+    return () => {
+      live = false;
+    };
+  }, [idle]);
   const [kind, setKind] = useState<ProjectItem["kind"]>("professional");
   const list = useMemo(() => items.filter((p) => p.kind === kind), [items, kind]);
   const labels = useMemo(
@@ -39,7 +49,7 @@ export function Projects({ items, t, title, details }: Props) {
   );
 
   const header = (
-    <div className="mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-6 px-6 pt-24 md:px-12">
+    <div className="mx-auto flex w-full max-w-7xl flex-wrap items-end justify-between gap-4 px-6 pt-20 sm:gap-6 md:px-12 md:pt-24 [@media(max-height:620px)]:pt-14">
       <SectionHeading index="02" title={title} kicker={`${list.length}`} />
       <div role="group" aria-label={t.tabsLabel} className="flex rounded-full border bg-card/60 p-1">
         {(["professional", "personal"] as const).map((k) => (
@@ -48,7 +58,7 @@ export function Projects({ items, t, title, details }: Props) {
             type="button"
             aria-pressed={kind === k}
             onClick={() => setKind(k)}
-            className={`relative rounded-full px-4 py-2 text-sm transition-colors duration-200 active:scale-[0.97] ${
+            className={`relative rounded-full px-3 py-1.5 text-xs transition-colors sm:px-4 sm:py-2 sm:text-sm duration-200 active:scale-[0.97] ${
               kind === k ? "text-background" : "text-muted-foreground hover-fine:text-foreground"
             }`}
           >
@@ -74,7 +84,7 @@ export function Projects({ items, t, title, details }: Props) {
     </div>
   ) : null;
 
-  if (!idle) {
+  if (!idle || !Carousel) {
     return (
       <>
       <div className="relative w-full" style={{ height: trackHeight(list.length) }}>
@@ -99,7 +109,7 @@ export function Projects({ items, t, title, details }: Props) {
   // key: a new list rebuilds the carousel and its ScrollTrigger
   return (
     <>
-      <ProjectOrbitCarousel key={kind} items={list} labels={labels} header={header} />
+      <Carousel key={kind} items={list} labels={labels} header={header} />
       {extra}
     </>
   );
