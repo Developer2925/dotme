@@ -45,6 +45,10 @@ export function StackSection({ id, first, last, label, className = "", children 
   });
   const scale = useTransform(progress, (p) => 1 - p * 0.08);
   const dim = useTransform(progress, (p) => p * 0.55);
+  // The overlay only exists while the section is partly covered. Untouched (0) or fully covered (1) it is hidden: a solid
+  // overlay is composited at once, so right after a jump Safari showed the covered sections' black overlays before it
+  // had painted the target section, a black (or, in light theme, dark) flash. Hidden, an unpainted frame is page colour.
+  const dimShown = useTransform(progress, (p) => (p > 0 && p < 1 ? "visible" : "hidden"));
 
   return (
     <>
@@ -67,7 +71,7 @@ export function StackSection({ id, first, last, label, className = "", children 
           {children}
         </motion.div>
         {recede && (
-          <motion.div aria-hidden style={{ opacity: dim }} className="pointer-events-none absolute inset-0 z-10 bg-black" />
+          <motion.div aria-hidden style={{ opacity: dim, visibility: dimShown }} className="pointer-events-none absolute inset-0 z-10 bg-black" />
         )}
       </section>
       <div ref={endRef} aria-hidden className="h-0" />
