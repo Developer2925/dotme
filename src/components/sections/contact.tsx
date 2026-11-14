@@ -4,8 +4,10 @@ import { Details } from "@/components/details";
 import type { ResolvedField } from "@/lib/content/resolve";
 import { SectionHeading } from "../section-heading";
 import { ContactForm } from "./contact-form";
+import { IconGlyph } from "@/components/icon-glyph";
+import type { Glyph } from "@/lib/content/icons";
 
-export type SocialItem = { id: string; label: string; handle: string; href: string; mask: string | null };
+export type SocialItem = { id: string; label: string; handle: string; href: string; icon: Glyph | null };
 
 type Props = { t: Dictionary["contact"]; title: string; locale: Locale; email: string; socials: SocialItem[]; details?: ResolvedField[] };
 
@@ -50,11 +52,7 @@ function ContactLinks({ emailLabel, email, socials }: { emailLabel: string; emai
       {socials.map((s) => (
         <li key={s.id}>
           <a href={s.href} target="_blank" rel="noopener noreferrer" data-cursor="Open" className={rowLink}>
-            <span
-              aria-hidden
-              style={s.mask ? { maskImage: s.mask, WebkitMaskImage: s.mask } : undefined}
-              className={`size-5 shrink-0 ${s.mask ? "bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]" : ""}`}
-            />
+            {s.icon ? <IconGlyph icon={s.icon} className="size-5" /> : <span aria-hidden className="size-5 shrink-0" />}
             <span className="text-base">{s.label}</span>
             <span className="ml-auto font-mono text-xs text-muted-foreground">{s.handle}</span>
           </a>

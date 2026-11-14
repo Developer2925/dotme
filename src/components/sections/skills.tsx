@@ -6,11 +6,13 @@ import type { ResolvedField } from "@/lib/content/resolve";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { Reveal } from "../reveal";
 import { SectionHeading } from "../section-heading";
+import { IconGlyph } from "@/components/icon-glyph";
+import type { Glyph } from "@/lib/content/icons";
 
 export type SkillGroupItem = {
   title: string;
   details?: ResolvedField[];
-  skills: { label: string; mask: string | null; level: number; projects: number; details?: ResolvedField[] }[];
+  skills: { label: string; icon: Glyph | null; level: number; projects: number; details?: ResolvedField[] }[];
 };
 
 type Props = { groups: SkillGroupItem[]; title: string; kicker: string; t: Dictionary["skillsUi"]; details?: ResolvedField[]; children?: React.ReactNode };
@@ -29,12 +31,8 @@ export function Skills({ groups, title, kicker, t, details, children }: Props) {
             <ul className="mt-5 divide-y border-y">
               {g.skills.map((s, i) => (
                 <li key={s.label} className="grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 gap-y-2 py-3">
-                  {s.mask ? (
-                    <span
-                      aria-hidden
-                      style={{ maskImage: s.mask, WebkitMaskImage: s.mask }}
-                      className="size-4 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
-                    />
+                  {s.icon ? (
+                    <IconGlyph icon={s.icon} className="size-4" />
                   ) : (
                     <span aria-hidden className="mx-auto size-1.5 rounded-full bg-muted-foreground" />
                   )}

@@ -1,20 +1,28 @@
 "use client";
 
-import { Button, Description, Input, Label, TextField } from "@heroui/react";
+import { Button, Description, Input, Label, Switch, TextField } from "@heroui/react";
 import { useEffect, useRef, useState } from "react";
+import { IconGlyph } from "@/components/icon-glyph";
+import type { Glyph } from "@/lib/content/icons";
 import { iconPreview, searchIcons, type IconHit } from "../../icons-actions";
 import { upload } from "./images";
 
-const swatch = "shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]";
-const Swatch = ({ mask, className = "size-6" }: { mask: string | null; className?: string }) =>
-  mask ? <span aria-hidden style={{ maskImage: mask, WebkitMaskImage: mask }} className={`${swatch} ${className}`} /> : <span aria-hidden className={className} />;
+const Swatch = ({ icon, className = "size-6" }: { icon: Glyph | null; className?: string }) =>
+  icon ? <IconGlyph icon={icon} className={className} /> : <span aria-hidden className={className} />;
+
+const COLOR = "color:";
+const withColor = (ref: string, on: boolean) => (on ? COLOR : "") + (ref.startsWith(COLOR) ? ref.slice(COLOR.length) : ref);
 
 /**
  * Icon for a tool chip, skill or social link: live search over the 7,600+ installed brand icons, or upload your own
  * (PNG/WebP with a transparent background: icons are drawn in the text colour from the image's transparency).
  */
 export function IconField({ value, onChange, allowNone }: { value: string | null; onChange: (v: string | null) => void; allowNone?: boolean }) {
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<Glyph | null>(null);
+  const color = !!value?.startsWith(COLOR);
+  // colour choice while nothing is picked yet; once an icon is set, the value's own prefix decides
+  const [colorWanted, setColorWanted] = useState(color);
+  const inColor = value ? color : colorWanted;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<IconHit[]>([]);
@@ -42,7 +50,7 @@ export function IconField({ value, onChange, allowNone }: { value: string | null
   }, [query, open]);
 
   const choose = (v: string | null) => {
-    onChange(v);
+    onChange(v && withColor(v, inColor));
     setOpen(false);
     setQuery("");
   };
@@ -62,13 +70,19 @@ export function IconField({ value, onChange, allowNone }: { value: string | null
     }
   };
 
-  const name = !value ? "No icon" : value.startsWith("img:") ? "Uploaded icon" : value;
+  const setColor = (on: boolean) => {
+    setColorWanted(on);
+    if (value) onChange(withColor(value, on));
+  };
+
+  const base = value && withColor(value, false);
+  const name = !base ? "No icon" : base.startsWith("img:") ? "Uploaded icon" : base;
   return (
     <div className="space-y-2">
       <span className="text-sm font-medium">Icon</span>
       <div className="flex items-center gap-3">
         <span className="grid size-10 place-items-center rounded-lg border border-separator">
-          <Swatch mask={preview} />
+          <Swatch icon={preview} />
         </span>
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted">{name}</span>
         <Button size="sm" variant="secondary" onPress={() => setOpen(!open)} aria-expanded={open}>
@@ -77,6 +91,14 @@ export function IconField({ value, onChange, allowNone }: { value: string | null
       </div>
       {open && (
         <div className="space-y-3 rounded-xl border border-separator p-3">
+          <Switch isSelected={inColor} onChange={setColor}>
+            <Switch.Content>
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+              Full colour
+            </Switch.Content>
+          </Switch>
           <TextField value={query} onChange={setQuery} maxLength={40} autoFocus>
             <Label>Search icons</Label>
             <Input variant="secondary" placeholder="react, postgres, figma…" />
@@ -90,9 +112,9 @@ export function IconField({ value, onChange, allowNone }: { value: string | null
                     title={h.title}
                     aria-label={h.title}
                     onClick={() => choose(h.ref)}
-                    className={`grid w-full place-items-center gap-1 rounded-lg p-2 text-[10px] transition-colors duration-150 hover:bg-surface ${h.ref === value ? "bg-surface ring-1 ring-accent ring-inset" : ""}`}
+                    className={`grid w-full place-items-center gap-1 rounded-lg p-2 text-[10px] transition-colors duration-150 hover:bg-surface ${h.ref === base ? "bg-surface ring-1 ring-accent ring-inset" : ""}`}
                   >
-                    <Swatch mask={h.mask} />
+                    <Swatch icon={inColor ? h.color : h.mono} />
                     <span className="w-full truncate text-center text-muted">{h.title}</span>
                   </button>
                 </li>
@@ -111,7 +133,9 @@ export function IconField({ value, onChange, allowNone }: { value: string | null
               </Button>
             )}
           </div>
-          <Description>Upload a PNG or WebP with a transparent background. It is drawn in the text colour.</Description>
+          <Description>
+            Upload a PNG or WebP with a transparent background. Without “Full colour” it is drawn in the text colour.
+          </Description>
           {error && (
             <p role="alert" className="text-sm text-danger">
               {error}

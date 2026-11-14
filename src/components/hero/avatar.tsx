@@ -5,12 +5,14 @@ import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } f
 import { useEffect, useRef, useState } from "react";
 import { useIdleReady } from "@/hooks/use-idle-ready";
 import { pickPose, POSES, type Pose } from "./pose";
+import { IconGlyph } from "@/components/icon-glyph";
+import type { Glyph } from "@/lib/content/icons";
 
 const GLANCES: Pose[] = ["c", "e", "c", "nw", "w", "c", "ne", "se"];
 const FACE_Y = 0.28; // face centre as a fraction of image height
 const TILT = { stiffness: 120, damping: 18, mass: 0.6 };
 
-export type ChipData = { label: string; mask: string };
+export type ChipData = { label: string; icon: Glyph };
 
 type Props = { alt: string; chips: ChipData[] };
 
@@ -143,11 +145,7 @@ function Chip({ chip, spot, depth, rotateX, rotateY }: ChipProps) {
       style={{ x, y }}
       className={`absolute z-20 flex items-center gap-1.5 rounded-full border bg-card/80 py-1 pl-2 pr-3 font-mono text-xs text-muted-foreground shadow-lg backdrop-blur ${spot}`}
     >
-      <span
-        aria-hidden
-        style={{ maskImage: chip.mask, WebkitMaskImage: chip.mask }}
-        className="size-3.5 shrink-0 bg-current [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]"
-      />
+      <IconGlyph icon={chip.icon} className="size-3.5" />
       {chip.label}
     </motion.span>
   );

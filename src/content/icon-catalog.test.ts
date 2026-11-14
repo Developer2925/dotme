@@ -22,6 +22,12 @@ describe("icon catalog", () => {
   it("every catalog icon has a usable SVG", () => {
     expect(catalog().filter((i) => !iconSvg(i.slug)).map((i) => i.slug)).toEqual([]);
   });
+  it("reads the full-colour variant on request, falling back to what exists", () => {
+    const color = iconSvg("postgresql", true);
+    expect(color?.startsWith("<svg")).toBe(true);
+    expect(color).not.toBe(iconSvg("postgresql"));
+    expect(iconSvg("authy", true)).toBe(iconSvg("authy")); // only one variant
+  });
   it("refuses anything that is not a plain icon name", () => {
     for (const bad of ["../../package", "Post", "a/b", "", "x".repeat(70)]) expect(iconSvg(bad)).toBeNull();
     expect(iconSvg("no-such-icon-zz")).toBeNull();

@@ -34,21 +34,22 @@ export function catalog(): CatalogIcon[] {
 
 const svgCache = new Map<string, string | null>();
 
-/** The icon's SVG (single-colour variant when there is one), or null for an unknown or malformed name. */
-export function iconSvg(slug: string): string | null {
+/** The icon's SVG (single-colour variant first, or full colour when `color`), or null for an unknown or malformed name. */
+export function iconSvg(slug: string, color = false): string | null {
   if (!ICON_SLUG.test(slug)) return null;
-  if (svgCache.has(slug)) return svgCache.get(slug)!;
+  const key = color ? `color:${slug}` : slug;
+  if (svgCache.has(key)) return svgCache.get(key)!;
   let svg: string | null = null;
   try {
     const src = readFileSync(join(DIR(), `${slug}.cjs`), "utf8");
     // some files start the SVG with an XML declaration, comment or doctype: skip those, keep only <svg>…</svg>
     const lead = String.raw`(?:\s|<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)*`;
     const pick = (variant: string) => new RegExp(`"${variant}": \`${lead}(<svg[\\s\\S]*?</svg>)\``).exec(src)?.[1] ?? null;
-    svg = pick("mono") ?? pick("default");
+    svg = color ? (pick("color") ?? pick("default") ?? pick("mono")) : (pick("mono") ?? pick("default"));
   } catch {
     svg = null;
   }
-  svgCache.set(slug, svg);
+  svgCache.set(key, svg);
   return svg;
 }
 

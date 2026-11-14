@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/config";
-import { iconMaskFor } from "./icons";
+import { iconFor } from "./icons";
 import type { CustomField, Localized, SiteContent } from "./schema";
 
 export type ResolvedField =
@@ -8,7 +8,6 @@ export type ResolvedField =
   | { id: string; label: string; kind: "list"; items: string[] };
 
 export const pick = (l: Localized, locale: Locale) => l[locale] || l.en;
-export const maskFor = iconMaskFor;
 
 export function resolveFields(fields: CustomField[], locale: Locale): ResolvedField[] {
   return fields.map((f): ResolvedField => {
@@ -27,7 +26,7 @@ export function resolveSkills(c: SiteContent, locale: Locale) {
     details: resolveFields(g.custom, locale),
     skills: g.skills.map((s) => ({
       label: s.label,
-      mask: maskFor(s.icon),
+      icon: iconFor(s.icon),
       level: s.level,
       projects: stacks.filter((st) => st.some((x) => s.match.includes(x))).length,
       details: resolveFields(s.custom, locale),
@@ -57,9 +56,9 @@ export const resolveSteps = (c: SiteContent, locale: Locale) =>
 // a chip without a drawable icon is left out (saving already refuses unknown icon names)
 export const resolveChips = (c: SiteContent) =>
   c.hero.tools.flatMap((t) => {
-    const mask = maskFor(t.icon);
-    return mask ? [{ label: t.label, mask }] : [];
+    const icon = iconFor(t.icon);
+    return icon ? [{ label: t.label, icon }] : [];
   });
 
 export const resolveSocials = (c: SiteContent) =>
-  c.contact.socials.map((s) => ({ id: s.id, label: s.label, handle: s.handle, href: s.href, mask: maskFor(s.icon) }));
+  c.contact.socials.map((s) => ({ id: s.id, label: s.label, handle: s.handle, href: s.href, icon: iconFor(s.icon) }));

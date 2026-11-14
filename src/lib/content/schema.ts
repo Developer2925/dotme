@@ -20,7 +20,8 @@ const linkHref = z.string().max(300).refine(hasScheme(["https:", "mailto:"]), "h
  * An icon: one of the original keys or any catalog icon name (lowercase, digits, dashes; the server checks the name
  * exists before saving), or `img:<id>` for an uploaded icon. Never a URL or markup.
  */
-export const ICON_REF = /^(?:img:[0-9a-f]{24}|[a-z0-9][a-z0-9-]{0,62})$/;
+// optional "color:" = draw the icon in its own colours instead of the text colour
+export const ICON_REF = /^(?:color:)?(?:img:[0-9a-f]{24}|[a-z0-9][a-z0-9-]{0,62})$/;
 const iconKey = z.string().regex(ICON_REF);
 
 export const customValue = z.discriminatedUnion("kind", [

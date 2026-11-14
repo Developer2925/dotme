@@ -22,9 +22,9 @@ describe("resolve", () => {
       { id: "a-0003", label: "Tags", kind: "list", items: ["エー"] },
     ]);
   });
-  it("counts projects per skill and builds masks", () => {
+  it("counts projects per skill and builds icons", () => {
     const react = resolveSkills(seed, "en").flatMap((g) => g.skills).find((s) => s.label === "React")!;
     expect(react.projects).toBeGreaterThan(0);
-    expect(react.mask).toMatch(/^url\("data:image\/svg\+xml,/);
+    expect(react.icon).toMatchObject({ color: false, url: expect.stringMatching(/^url\("data:image\/svg\+xml,/) });
   });
 });
