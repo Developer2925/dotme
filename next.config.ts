@@ -39,6 +39,10 @@ const adminHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: lanAddresses,
+  // content/icon-catalog.ts reads these by a run-time path that file tracing can't follow; without this, deployed
+  // functions have no catalog and every catalog icon is "unknown". Next matches these keys with `contains`, so any key
+  // applies to every route: one key, all routes (~51 MB of text per function, far under Vercel's 250 MB).
+  outputFileTracingIncludes: { "/**/*": ["./node_modules/@thesvg/icons/dist/*.cjs"] },
   // Search Console verification file (served by app/api/site-verification; only the configured name answers)
   async rewrites() {
     return [{ source: "/:file(google[0-9a-z]+\\.html)", destination: "/api/site-verification/:file" }];
