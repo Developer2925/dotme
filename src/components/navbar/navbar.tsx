@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LiquidNavbar, type LiquidNavItem } from "@/components/ui/liquid-glass-navbar";
 import { GlassFilter } from "./glass-filter";
 import type { Locale } from "@/i18n/config";
@@ -135,7 +135,7 @@ const MOON = (
 
 /** Desktop theme selector in the same style: sun and moon, the drop sits on the current theme. */
 function ThemePill({ toggles }: { toggles: Dictionary["toggles"] }) {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useResolvedTheme();
   const items: LiquidNavItem[] = [
     { label: toggles.light, icon: SUN, fx: "spin" },
     { label: toggles.dark, icon: MOON, fx: "pop" },
@@ -153,12 +153,20 @@ function ThemePill({ toggles }: { toggles: Dictionary["toggles"] }) {
 }
 
 /** Water tone follows the theme; dark until mounted so server and client markup match. */
+const noop = () => () => {};
+/** The stored theme is only known in the browser; before hydration finishes it reads as undefined, matching the server HTML. */
+function useResolvedTheme() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const hydrated = useSyncExternalStore(noop, () => true, () => false);
+  return { resolvedTheme: hydrated ? resolvedTheme : undefined, setTheme };
+}
+
 function useTone() {
-  return useTheme().resolvedTheme === "light" ? "light" : "dark";
+  return useResolvedTheme().resolvedTheme === "light" ? "light" : "dark";
 }
 
 function ThemeToggle({ label }: { label: string }) {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useResolvedTheme();
   return (
     <button
       type="button"
