@@ -1,5 +1,4 @@
 import { Button } from "../ui";
-import Image from "next/image";
 import { redirect } from "next/navigation";
 import githubIcon from "thesvg/github";
 import googleIcon from "thesvg/google";
@@ -7,7 +6,6 @@ import { signIn } from "@/auth";
 import { adminConfigured } from "@/lib/admin/allow";
 import { isAdmin } from "@/lib/admin/require-admin";
 import { iconMask } from "@/lib/icon-mask";
-import logo from "../../icon.png";
 
 export const dynamic = "force-dynamic";
 
@@ -32,13 +30,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   return (
     <main className="grid min-h-svh place-items-center p-6">
       <div className="w-full max-w-sm space-y-6">
-        <div className="flex items-center gap-3">
-          <Image src={logo} alt="" width={40} height={40} className="size-10 rounded-full" priority />
-          <h1 className="leading-tight">
-            <span className="block text-lg font-semibold">Om Dhakulkar</span>
-            <span className="block text-sm text-muted">Portfolio manager</span>
-          </h1>
-        </div>
+        <h1 className="text-lg font-semibold">Portfolio manager</h1>
         {error && (
           <p role="alert" className="text-sm text-danger">
             Access denied. Only the site owner can sign in.

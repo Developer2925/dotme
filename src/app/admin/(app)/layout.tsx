@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { signOut } from "@/auth";
 import { isAdmin } from "@/lib/admin/require-admin";
 import logo from "../../icon.png";
 
@@ -10,12 +9,8 @@ const NAV = [
   ["/admin/repos", "Repositories"],
   ["/admin/inbox", "Inbox"],
   ["/admin/versions", "Versions"],
+  ["/admin/settings", "Settings"],
 ] as const;
-
-async function logout() {
-  "use server";
-  await signOut({ redirectTo: "/admin/login" });
-}
 
 /** UX gate only. Every page and action calls requireAdmin() itself. */
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -44,13 +39,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Link href="/en" prefetch={false} className={`${item} text-muted`}>
               View site
             </Link>
-          </li>
-          <li>
-            <form action={logout}>
-              <button type="submit" className={`${item} w-full text-left text-muted`}>
-                Sign out
-              </button>
-            </form>
           </li>
         </ul>
       </nav>

@@ -3,6 +3,7 @@ import NextAuth from "next-auth";
 import GitHub from "next-auth/providers/github";
 import Google from "next-auth/providers/google";
 import { identityFromProfile, isAllowed, type AdminIdentity } from "@/lib/admin/allow";
+import { getProviderStore, isProvider, isProviderDisabled } from "@/lib/admin/providers";
 
 declare module "next-auth" {
   interface Session {
@@ -21,7 +22,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: { signIn: "/admin/login", error: "/admin/login" },
   callbacks: {
     // no session is ever issued to anyone outside the allowlist
-    signIn: ({ account, profile }) => !!account && !!profile && isAllowed(identityFromProfile(account.provider, profile)),
+    async signIn({ account, profile }) {
+      if (!account || !profile || !isAllowed(identityFromProfile(account.provider, profile))) return false;
+      if (!isProvider(account.provider)) return false;
+      if (await isProviderDisabled(account.provider)) return false; // disconnected in settings
+      // remember which providers the owner has used, for the settings page; never blocks a sign-in
+      await (await getProviderStore())?.markConnected(account.provider).catch(() => {});
+      return true;
+    },
     jwt({ token, account, profile }) {
       if (account && profile) token.admin = identityFromProfile(account.provider, profile);
       return token;

@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { isAllowed, type AdminIdentity } from "./allow";
+import { isProviderDisabled } from "./providers";
 
 export class AdminError extends Error {}
 
@@ -7,6 +8,8 @@ export class AdminError extends Error {}
 export async function requireAdmin(): Promise<AdminIdentity> {
   const session = await auth().catch(() => null); // missing AUTH_SECRET etc. fails closed
   if (!session?.admin || !isAllowed(session.admin)) throw new AdminError("forbidden");
+  // a provider disconnected in settings loses its live sessions too (a store error fails closed)
+  if (await isProviderDisabled(session.admin.provider)) throw new AdminError("forbidden");
   return session.admin;
 }
 
