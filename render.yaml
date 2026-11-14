@@ -1,0 +1,47 @@
+# Render Blueprint: New → Blueprint → pick this repo. Values marked `sync: false` are asked for once in the dashboard;
+# nothing secret is stored in this file.
+services:
+  - type: web
+    name: portfolio
+    runtime: node
+    region: singapore # closest Render region to Japan
+    # free sleeps after 15 min idle (about a minute to wake on the next visit); starter stays up
+    plan: free
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm start # next start listens on Render's $PORT
+    healthCheckPath: /robots.txt
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # Auth.js runs behind Render's proxy
+      - key: AUTH_TRUST_HOST
+        value: "true"
+      # canonical URLs and Open Graph, e.g. https://portfolio-xxxx.onrender.com or your own domain (no trailing slash)
+      - key: SITE_URL
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: CONTACT_HASH_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        sync: false
+      - key: AUTH_GOOGLE_ID
+        sync: false
+      - key: AUTH_GOOGLE_SECRET
+        sync: false
+      - key: AUTH_GITHUB_ID
+        sync: false
+      - key: AUTH_GITHUB_SECRET
+        sync: false
+      - key: ADMIN_GOOGLE_EMAIL
+        sync: false
+      - key: ADMIN_GITHUB_ID
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
