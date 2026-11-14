@@ -339,3 +339,9 @@ The Render service is deleted; the site runs at `https://omdhakulkar.vercel.app`
 ## Database moved to Tokyo (2026-11-14)
 
 The Atlas M0 cluster had been created in Mumbai by mistake; an M0's region can't be changed, so a new M0 in AWS Tokyo (ap-northeast-1, separate Atlas project) holds both `portfolio` and `portfolio_prod`. The copy read the Mumbai cluster only, refused non-empty targets, streamed documents in batches and recreated every index with its options. Checked: all 16 collections have matching document counts and index sets (including the `rate_limits` TTL and the unique GridFS chunk index), and a SHA-256 over each collection's documents in `_id` order is identical on both clusters. Vercel functions move to `hnd1` (Tokyo) with the new `MONGODB_URI`; the Mumbai cluster is deleted only after the live site is checked against Tokyo.
+
+## Sitemap (2026-11-14)
+
+`/sitemap.xml` (`app/sitemap.ts`) lists `/en`, `/ja` and every published project under both locales, each with `hreflang` alternates; `robots.txt` now names it. It reads published content only (`getPublishedContent`, tagged `content`), so drafts never appear and a publish refreshes it. `SITE_URL` handling moved to `lib/site-url.ts`, shared by the layout's `metadataBase`, the sitemap and robots. Checked: tests for the URL list, alternates and the robots line; the local dev server serves the XML with all published projects.
+
+**Security review (inline, diff-scoped):** public, read-only route listing pages that are already public; no admin or API paths; slugs are schema-restricted to `[a-z0-9-]`, so no markup or path injection in URLs. Findings: none. Not covered: the live deploy until Vercel rebuilds.

@@ -12,6 +12,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { getContent } from "@/lib/content/get-content";
 import { pick } from "@/lib/content/resolve";
 import { devLanOrigin } from "@/lib/lan-address";
+import { siteUrl } from "@/lib/site-url";
 import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -25,9 +26,6 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-// Absolute URLs (hreflang, Open Graph) need the real origin: set SITE_URL where the site is deployed
-const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
-
 // dark is the default theme; ThemeColor (client) switches it to the light background when that theme is on
 export const viewport: Viewport = { themeColor: "#141414" };
 
@@ -36,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(siteUrl()),
     title: t.meta.title,
     description: t.meta.description,
     alternates: { canonical: `/${locale}`, languages: { en: "/en", ja: "/ja", "x-default": "/en" } },
