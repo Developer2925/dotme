@@ -335,3 +335,7 @@ Moving hosting from Render (free instances sleep after 15 minutes and show a loa
 ## Hosting moved to Vercel (2026-11-14)
 
 The Render service is deleted; the site runs at `https://omdhakulkar.vercel.app` (Vercel Hobby; function region to match the Atlas cluster, set in Vercel). `render.yaml` is removed. Auth.js detects Vercel itself, so `AUTH_URL` is not needed; `SITE_URL` is the Vercel address. The earlier Render notes above (`AUTH_URL`, the `localhost:10000` failure) describe the old host only. Checked on the live site: `/` redirects, `/en`, `/ja`, a project page, `/admin/login` and `/robots.txt` return 200; pages are served from Vercel's cache.
+
+## Database moved to Tokyo (2026-11-14)
+
+The Atlas M0 cluster had been created in Mumbai by mistake; an M0's region can't be changed, so a new M0 in AWS Tokyo (ap-northeast-1, separate Atlas project) holds both `portfolio` and `portfolio_prod`. The copy read the Mumbai cluster only, refused non-empty targets, streamed documents in batches and recreated every index with its options. Checked: all 16 collections have matching document counts and index sets (including the `rate_limits` TTL and the unique GridFS chunk index), and a SHA-256 over each collection's documents in `_id` order is identical on both clusters. Vercel functions move to `hnd1` (Tokyo) with the new `MONGODB_URI`; the Mumbai cluster is deleted only after the live site is checked against Tokyo.
