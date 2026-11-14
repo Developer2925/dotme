@@ -26,12 +26,11 @@ const en = {
     primary: "Primary",
   },
   toggles: {
+    phone: "Open on your phone",
+    phoneHint: "Scan with your phone camera to open this page.",
     theme: "Toggle colour theme",
     language: "日本語",
     languageLabel: "Switch to Japanese",
-    languageName: "Language",
-    light: "Light theme",
-    dark: "Dark theme",
   },
   sections: {
     about: "About",
@@ -40,6 +39,10 @@ const en = {
     experience: "Experience",
     education: "Education",
     contact: "Contact",
+  },
+  loader: {
+    welcome: "Welcome",
+    loading: "Loading",
   },
   hero: {
     eyebrow: "Bilingual System Engineer · 医療法人さくら会",
@@ -62,7 +65,7 @@ const en = {
     focus: "Enterprise systems · AI tooling with Claude",
   },
   projects: {
-    professional: "Professional · さくら会",
+    professional: "Professional",
     personal: "Personal",
     tabsLabel: "Project type",
     screenshot: "Screens coming soon",

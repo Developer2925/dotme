@@ -5,9 +5,13 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/navbar/navbar";
 import { Cursor } from "@/components/cursor";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { Welcome } from "@/components/welcome";
 import { TransitionProvider } from "@/components/transition/transition-provider";
 import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { getContent } from "@/lib/content/get-content";
+import { pick } from "@/lib/content/resolve";
+import { devLanOrigin } from "@/lib/lan-address";
 import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -48,6 +52,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
+  const welcome = pick((await getContent()).hero.welcome, locale);
 
   return (
     <html
@@ -64,8 +69,9 @@ export default async function LocaleLayout({ children, params }: Props) {
           >
             {t.skip}
           </a>
+          <Welcome text={welcome} loadingLabel={t.loader.loading} />
           <TransitionProvider>
-            <Navbar locale={locale} t={t.nav} toggles={t.toggles} />
+            <Navbar locale={locale} t={t.nav} toggles={t.toggles} devOrigin={devLanOrigin()} />
             <main id="main">{children}</main>
           </TransitionProvider>
           <SmoothScroll />

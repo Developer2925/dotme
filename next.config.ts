@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { networkInterfaces } from "node:os";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -16,8 +17,17 @@ const csp = (formAction = "'self'") =>
     "base-uri 'self'",
     `form-action ${formAction}`,
     "frame-ancestors 'none'",
-    "upgrade-insecure-requests",
+    // not in dev: a phone opening the dev server over http://<lan ip> would have every asset upgraded to https and fail
+    ...(isDev ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
+
+// dev only: let a phone on the same network load the dev server's scripts (the navbar QR points it at this address)
+const lanAddresses = isDev
+  ? Object.values(networkInterfaces())
+      .flat()
+      .filter((a) => a && a.family === "IPv4" && !a.internal)
+      .map((a) => a!.address)
+  : [];
 
 // admin: sign-in forms redirect to the OAuth providers; never cached, never indexed
 const adminHeaders = [
@@ -28,6 +38,7 @@ const adminHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  allowedDevOrigins: lanAddresses,
   async headers() {
     return [
       {

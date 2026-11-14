@@ -28,12 +28,11 @@ const ja: Dictionary = {
     primary: "メイン",
   },
   toggles: {
+    phone: "スマートフォンで開く",
+    phoneHint: "スマートフォンのカメラで読み取ると、このページが開きます。",
     theme: "カラーテーマを切り替え",
     language: "EN",
     languageLabel: "英語に切り替え",
-    languageName: "言語",
-    light: "ライトテーマ",
-    dark: "ダークテーマ",
   },
   sections: {
     about: "自己紹介",
@@ -42,6 +41,10 @@ const ja: Dictionary = {
     experience: "経歴",
     education: "学歴",
     contact: "お問い合わせ",
+  },
+  loader: {
+    welcome: "ようこそ",
+    loading: "読み込み中",
   },
   hero: {
     eyebrow: "バイリンガル システムエンジニア · 医療法人さくら会",
@@ -64,7 +67,7 @@ const ja: Dictionary = {
     focus: "業務システム · Claude を使った AI ツール",
   },
   projects: {
-    professional: "業務 · さくら会",
+    professional: "業務",
     personal: "個人",
     tabsLabel: "プロジェクトの種類",
     screenshot: "画面は近日公開",

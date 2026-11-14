@@ -195,58 +195,53 @@ html[data-vt] .site-nav {
   }
 }
 
-/* Liquid Glass: tinted translucent surface, backdrop blur + saturation, a specular top edge and a gradient rim light.
-   Position is left to the element (the ::before rim needs it positioned). */
-.liquid-glass {
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.03) 55%),
-    color-mix(in srgb, var(--card) 44%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  backdrop-filter: blur(16px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.38),
-    inset 0 -1px 0 rgb(0 0 0 / 0.1),
-    inset 3px 3px 4px -2px rgb(255 255 255 / 0.5),
-    inset -3px -3px 4px -2px rgb(255 255 255 / 0.28),
-    inset 0 0 18px rgb(255 255 255 / 0.05),
-    0 10px 30px rgb(0 0 0 / var(--shadow-opacity));
+/* Welcome screen (components/welcome.tsx): content rises in, then the whole screen lifts away like the stacked sections */
+html.welcome-lock {
+  overflow: hidden;
 }
-.liquid-glass::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 35%, rgb(255 255 255 / 0) 65%, rgb(255 255 255 / 0.28));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+.welcome {
+  transition:
+    transform 650ms cubic-bezier(0.77, 0, 0.175, 1),
+    border-radius 650ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+.welcome[data-leaving] {
+  transform: translateY(-100%);
+  border-radius: 0 0 2rem 2rem;
   pointer-events: none;
 }
-/* Chromium only (flagged by GlassFilter): the backdrop is bent at the rim and magnified by an SVG displacement filter */
-.liquid-glass[data-refract] {
-  -webkit-backdrop-filter: url(#lg-nav) saturate(170%) brightness(1.08);
-  backdrop-filter: url(#lg-nav) saturate(170%) brightness(1.08);
+.welcome[data-leaving] .welcome-body {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition:
+    opacity 300ms ease-out,
+    transform 300ms ease-out;
 }
-/* a backdrop-filter inside another one blurs nothing of the page, so nested surfaces get a denser tint instead */
-.liquid-glass-opaque {
-  background:
-    linear-gradient(135deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 55%),
-    color-mix(in srgb, var(--popover) 96%, transparent);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .liquid-glass {
-    background: var(--card);
+@keyframes welcome-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
   }
 }
-@media (prefers-reduced-transparency: reduce) {
-  .liquid-glass,
-  .liquid-glass[data-refract],
-  .liquid-glass-opaque {
-    background: var(--card);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+.welcome-rise {
+  animation: welcome-rise 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome,
+  .welcome[data-leaving] {
+    transition: opacity 200ms ease-out;
   }
+  .welcome[data-leaving] {
+    transform: none;
+    opacity: 0;
+  }
+  .welcome-rise {
+    animation: none;
+  }
+}
+
+/* right after an instant section jump, content that would fade in is shown at once (components/transition/jump.ts) */
+html[data-jumping] [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
 }
