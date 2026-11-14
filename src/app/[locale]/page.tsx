@@ -96,7 +96,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <StackSection id="education" label={s.education}>
         <Education steps={steps} title={s.education} kicker={t.educationKicker} details={details("education")} />
       </StackSection>
-      <StackSection id="contact" label={s.contact}>
+      <StackSection id="contact" last label={s.contact}>
         <Contact t={t.contact} title={s.contact} locale={locale} email={c.contact.email} socials={resolveSocials(c)} details={details("contact")} />
       </StackSection>
       <ChapterScrubber labels={t.nav} t={t.chapters} />

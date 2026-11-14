@@ -5,16 +5,18 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-type Props = { id: string; first?: boolean; label?: string; className?: string; children: React.ReactNode };
+type Props = { id: string; first?: boolean; last?: boolean; label?: string; className?: string; children: React.ReactNode };
 
 /**
  * Sections stack: each sticks once its bottom reaches the viewport bottom, and the next one slides over it.
  * The covered section recedes (scale + dim). Siblings must share one parent for sticky to work.
  */
-export function StackSection({ id, first, label, className = "", children }: Props) {
+export function StackSection({ id, first, last, label, className = "", children }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  // nothing slides over the last section, so it never recedes. Without this, a phone's collapsing address bar changed
+  // innerHeight under it, it scaled down from the top and the dimmed section behind showed at its right and bottom edges.
+  const recede = !useReducedMotion() && !last;
   const [top, setTop] = useState(0);
 
   // tall sections stick by their bottom edge, so all their content scrolls past first
@@ -61,10 +63,10 @@ export function StackSection({ id, first, label, className = "", children }: Pro
         } ${className}`}
       >
         {/* overflow-clip, not hidden: hidden makes a scroll container and breaks nested sticky tracks */}
-        <motion.div className="relative z-0" style={reduce ? undefined : { scale, transformOrigin: "50% 0%" }}>
+        <motion.div className="relative z-0" style={recede ? { scale, transformOrigin: "50% 0%" } : undefined}>
           {children}
         </motion.div>
-        {!reduce && (
+        {recede && (
           <motion.div aria-hidden style={{ opacity: dim }} className="pointer-events-none absolute inset-0 z-10 bg-black" />
         )}
       </section>
