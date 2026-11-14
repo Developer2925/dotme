@@ -331,3 +331,7 @@ Search Console's issue is "Deceptive pages" with no sample URLs (whole site). Th
 Moving hosting from Render (free instances sleep after 15 minutes and show a loading page for about a minute) to Vercel. Vercel functions reject request bodies over 4.5 MB, so the 8 MB screenshot limit would fail there with a platform 413 before our route ran. `LIMITS.bytes` is now 4 MiB; with the 64 KB multipart allowance the largest accepted body is 4,259,840 bytes. A test pins that sum under 4.5 MB. The editor's client-side check and messages say 4 MB. Images are re-encoded to WebP at 1600 px, so stored images are unchanged; only very large originals now need resizing before upload.
 
 **Security review (inline, diff-scoped):** only a lower size bound changed; the bounded reader, origin and admin checks, and decode/re-encode are unchanged. Findings: none. Not covered: the Vercel deploy itself (done by the owner in Vercel's dashboard).
+
+## Hosting moved to Vercel (2026-11-14)
+
+The Render service is deleted; the site runs at `https://omdhakulkar.vercel.app` (Vercel Hobby, functions near the Tokyo Atlas data). `render.yaml` is removed. Auth.js detects Vercel itself, so `AUTH_URL` is not needed; `SITE_URL` is the Vercel address. The earlier Render notes above (`AUTH_URL`, the `localhost:10000` failure) describe the old host only. Checked on the live site: `/` redirects, `/en`, `/ja`, a project page, `/admin/login` and `/robots.txt` return 200; pages are served from Vercel's cache.
