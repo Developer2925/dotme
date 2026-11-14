@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
@@ -10,6 +11,7 @@ import { SECTIONS } from "../section-ids";
 import { initialNavState, nextNavState } from "./scroll-state";
 import { useActiveSection } from "./use-active-section";
 import { PhoneQr } from "./phone-qr";
+import logo from "@/assets/logo.webp";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const PILL_SPRING = { type: "spring", duration: 0.4, bounce: 0.15 } as const;
@@ -34,16 +36,20 @@ export function Navbar({ locale, t, toggles, devOrigin }: Props) {
   return (
     <motion.header
       // .site-nav becomes its own view-transition layer only while a transition runs (globals.css), so the blur can see the page
-      className="site-nav fixed inset-x-0 top-4 z-50 flex justify-center px-4"
+      className="site-nav fixed inset-x-0 top-4 z-50 flex justify-end px-4 md:justify-center"
       initial={false}
       animate={{ transform }}
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
+      {/* desktop: one pill, logo first */}
       <nav
         aria-label={t.primary}
-        className="relative flex items-center gap-1 rounded-full border bg-card/70 p-1.5 shadow-[0_6px_24px_rgb(0_0_0/var(--shadow-opacity))] backdrop-blur-sm"
+        className="relative hidden items-center gap-1 rounded-full bg-card/70 p-1.5 shadow-[0_6px_24px_rgb(0_0_0/var(--shadow-opacity))] ring-2 ring-border backdrop-blur-sm md:flex"
       >
-        <ul className="hidden items-center md:flex">
+        <a href={hrefFor("home")} aria-label={t.home} className="mr-1 shrink-0 rounded-full transition-transform duration-150 ease-out active:scale-[0.97]">
+          <Image src={logo} alt="" width={36} height={36} className="size-9 rounded-full" priority />
+        </a>
+        <ul className="flex items-center">
           {SECTIONS.map((id) => (
             <li key={id} className="relative">
               {active === id && (
@@ -65,13 +71,17 @@ export function Navbar({ locale, t, toggles, devOrigin }: Props) {
             </li>
           ))}
         </ul>
-
-        <span className="mx-1 hidden h-5 w-px bg-border md:block" aria-hidden />
+        <span className="mx-1 h-5 w-px bg-border" aria-hidden />
         <LocaleSwitch locale={locale} toggles={toggles} />
         <ThemeToggle label={toggles.theme} />
         <PhoneQr label={toggles.phone} hint={toggles.phoneHint} reduce={!!reduce} devOrigin={devOrigin} />
-        <MobileMenu open={open} setOpen={setOpen} active={active} t={t} reduce={!!reduce} hrefFor={hrefFor} />
       </nav>
+
+      {/* phones: the logo at the top right opens a menu with the sections, language and theme */}
+      <MobileMenu open={open} setOpen={setOpen} active={active} t={t} reduce={!!reduce} hrefFor={hrefFor}>
+        <LocaleSwitch locale={locale} toggles={toggles} />
+        <ThemeToggle label={toggles.theme} />
+      </MobileMenu>
     </motion.header>
   );
 }
@@ -146,9 +156,11 @@ type MenuProps = {
   active: string;
   t: Dictionary["nav"];
   reduce: boolean;
+  /** Controls shown under the section links (language and theme). */
+  children: React.ReactNode;
 };
 
-function MobileMenu({ open, setOpen, active, t, reduce, hrefFor }: MenuProps) {
+function MobileMenu({ open, setOpen, active, t, reduce, hrefFor, children }: MenuProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -174,7 +186,7 @@ function MobileMenu({ open, setOpen, active, t, reduce, hrefFor }: MenuProps) {
   }, [open, setOpen]);
 
   return (
-    <div className="md:hidden">
+    <nav aria-label={t.primary} className="relative md:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -182,11 +194,9 @@ function MobileMenu({ open, setOpen, active, t, reduce, hrefFor }: MenuProps) {
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => setOpen(!open)}
-        className={pressable}
+        className="block rounded-full bg-card/70 p-1 shadow-[0_6px_24px_rgb(0_0_0/var(--shadow-opacity))] ring-2 ring-border backdrop-blur-sm transition-[transform,box-shadow] duration-150 ease-out active:scale-[0.97] aria-expanded:ring-coral"
       >
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-          {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-        </svg>
+        <Image src={logo} alt="" width={40} height={40} className="size-10 rounded-full" priority />
       </button>
       <AnimatePresence>
         {open && (
@@ -216,9 +226,10 @@ function MobileMenu({ open, setOpen, active, t, reduce, hrefFor }: MenuProps) {
                 </li>
               ))}
             </ul>
+            <div className="mt-2 flex items-center justify-between border-t px-2 pt-2">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </nav>
   );
 }

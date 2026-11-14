@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { useActiveSection } from "../navbar/use-active-section";
 import { SECTIONS, type SectionId } from "../section-ids";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useIdleReady } from "@/hooks/use-idle-ready";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { IDLE_SIT_MS, IDLE_SLEEP_MS, POSES, pickPose, shouldShowBubble } from "./pet-state";
@@ -92,9 +92,14 @@ export function Pet({ t, nav }: Props) {
     };
   }, []);
 
+  // phones: the projects stage fills the screen down to its card, so the pet and its tip would cover the card. The pet
+  // steps aside there (fades out, no tip) and comes back on the next section.
+  const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);
+  const away = phone && active === "projects";
+
   // one tip per section per visit, after a short dwell
   useEffect(() => {
-    if (reduce || hidden || !shouldShowBubble(active, shown.current, quiet)) return;
+    if (reduce || hidden || away || !shouldShowBubble(active, shown.current, quiet)) return;
     let hideTimer: ReturnType<typeof setTimeout>;
     const dwell = setTimeout(() => {
       shown.current.add(active);
@@ -106,7 +111,7 @@ export function Pet({ t, nav }: Props) {
       clearTimeout(hideTimer);
       setBubble(null); // a tip belongs to its section: leaving the section closes it
     };
-  }, [active, quiet, hidden, reduce]);
+  }, [active, quiet, hidden, reduce, away]);
 
   if (reduce || hidden) return null;
 
@@ -119,7 +124,8 @@ export function Pet({ t, nav }: Props) {
 
   return (
     <motion.div
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40"
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 transition-opacity duration-200 ${away ? "opacity-0" : "opacity-100"}`}
+      aria-hidden={away || undefined}
       style={
         {
           "--p": p,
@@ -184,7 +190,8 @@ export function Pet({ t, nav }: Props) {
           aria-label={nextLabel}
           data-cursor="Next"
           onClick={() => setBubble(null)}
-          className={`relative block size-full rounded-full ${interactive ? "pointer-events-auto" : "pointer-events-none"}`}
+          className={`relative block size-full rounded-full ${interactive && !away ? "pointer-events-auto" : "pointer-events-none"}`}
+          tabIndex={away ? -1 : undefined}
         >
           <span
             aria-hidden
@@ -213,3 +220,11 @@ export function Pet({ t, nav }: Props) {
     </motion.div>
   );
 }
+
+const PHONE = "(max-width: 639px)";
+function subscribePhone(onChange: () => void) {
+  const mq = matchMedia(PHONE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+const isPhone = () => matchMedia(PHONE).matches;

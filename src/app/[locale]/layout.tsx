@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -27,6 +27,9 @@ export function generateStaticParams() {
 
 // Absolute URLs (hreflang, Open Graph) need the real origin: set SITE_URL where the site is deployed
 const siteUrl = process.env.SITE_URL ?? "http://localhost:3000";
+
+// dark is the default theme; ThemeColor (client) switches it to the light background when that theme is on
+export const viewport: Viewport = { themeColor: "#141414" };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
