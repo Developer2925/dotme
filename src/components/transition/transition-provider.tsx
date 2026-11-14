@@ -37,6 +37,25 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     done.current = null;
   }, [pathname]);
 
+  // a reload starts from the top: no restored scroll position, no #section in the URL
+  useEffect(() => {
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (nav?.type !== "reload") return;
+    history.scrollRestoration = "manual";
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    scrollInstant(0);
+    const again = () => {
+      scrollInstant(0); // the browser may restore after load
+      history.scrollRestoration = "auto"; // back/forward keep their position afterwards
+    };
+    if (document.readyState === "complete") {
+      const t = setTimeout(again, 300);
+      return () => clearTimeout(t);
+    }
+    addEventListener("load", again, { once: true });
+    return () => removeEventListener("load", again);
+  }, []);
+
   const navigate = useCallback(
     (href: string) => {
       const start = (document as Document & { startViewTransition?: StartVT }).startViewTransition?.bind(document);
@@ -54,7 +73,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     [router],
   );
 
-  // In-page #section links (navbar, hero, pet, back to top): jump straight to the section under a view transition
+  // In-page #section links (navbar, hero, pet, back to top): jump straight to the section
   // instead of gliding past every section in between.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -73,21 +92,10 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
   return <NavigateCtx.Provider value={navigate}>{children}</NavigateCtx.Provider>;
 }
 
+/** In-page jump: lands on the section at once. A view transition here slid in a snapshot taken before the section's content had revealed, which read as a flicker. */
 function jumpTo(el: HTMLElement, id: string) {
-  const go = () => {
-    scrollInstant(el);
-    if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
-  };
-  const top = el.getBoundingClientRect().top;
-  if (Math.abs(top) < 2) return go(); // already there: nothing to animate
-  const start = (document as Document & { startViewTransition?: StartVT }).startViewTransition?.bind(document);
-  if (!start || matchMedia("(prefers-reduced-motion: reduce)").matches) return go(); // instant jump, no motion
-  // direction picks the animation: going down the page rises from below, going up drops from above
-  const root = document.documentElement;
-  root.dataset.vtDir = top < 0 ? "up" : "down";
-  // no requestAnimationFrame in here: rendering is paused while the update callback runs, so a frame never comes
-  const vt = runTransition(start, async () => go());
-  vt?.finished?.finally(() => delete root.dataset.vtDir);
+  scrollInstant(el);
+  if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
 }
 
 export function TransitionLink({ onClick, href, target, ...rest }: React.ComponentProps<typeof Link>) {
