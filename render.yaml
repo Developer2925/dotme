@@ -47,3 +47,6 @@ services:
         sync: false
       - key: GITHUB_TOKEN
         sync: false
+      # Google Search Console "HTML file" verification: the file name it gives, e.g. google1234abcd.html (optional)
+      - key: GOOGLE_SITE_VERIFICATION_FILE
+        sync: false

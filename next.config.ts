@@ -39,6 +39,10 @@ const adminHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: lanAddresses,
+  // Search Console verification file (served by app/api/site-verification; only the configured name answers)
+  async rewrites() {
+    return [{ source: "/:file(google[0-9a-z]+\\.html)", destination: "/api/site-verification/:file" }];
+  },
   async headers() {
     return [
       {
