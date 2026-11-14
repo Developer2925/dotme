@@ -62,7 +62,9 @@ export function Skills({ groups, title, kicker, t, details, children }: Props) {
                       initial={{ scaleX: 0 }}
                       whileInView={{ scaleX: 1 }}
                       viewport={{ once: true, margin: "-40px" }}
-                      transition={{ duration: 0.9, delay: 0.04 * i, ease: [0.23, 1, 0.32, 1] }}
+                      // starts once the group's fade-in (Reveal, 0.6 s) is mostly done, and eases in and out so the fill is
+                      // seen travelling: with no delay and a strong ease-out it was 84% full while the group was still fading in
+                      transition={{ duration: 1.1, delay: 0.35 + 0.06 * i, ease: [0.65, 0, 0.35, 1] }}
                     />
                   </div>
                   <Details fields={s.details} className="col-span-3" />
