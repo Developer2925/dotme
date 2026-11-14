@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import logo from "@/app/icon.png";
+import logo from "@/assets/logo.webp";
 import { QrCode } from "./qr-code";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;

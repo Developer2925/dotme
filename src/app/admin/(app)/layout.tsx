@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/admin/require-admin";
-import logo from "../../icon.png";
+import logo from "@/assets/logo.webp";
 
 const NAV = [
   ["/admin", "Content"],
