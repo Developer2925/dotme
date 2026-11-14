@@ -2,7 +2,7 @@
 # nothing secret is stored in this file.
 services:
   - type: web
-    name: portfolio
+    name: omdhakulkar # becomes https://omdhakulkar.onrender.com (onrender.com names are global; fixed at creation)
     runtime: node
     region: singapore # closest Render region to Japan
     # free sleeps after 15 min idle (about a minute to wake on the next visit); starter stays up
@@ -17,9 +17,11 @@ services:
         value: "22"
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
-      # Auth.js runs behind Render's proxy
-      - key: AUTH_TRUST_HOST
-        value: "true"
+      # Auth.js behind Render's proxy: AUTH_URL makes it trust the host AND use this origin for its own URLs. With
+      # AUTH_TRUST_HOST alone, server-side sign-in called itself at https://localhost:10000 (Render's internal http port)
+      # and failed. Same value as SITE_URL, e.g. https://omdhakulkar.onrender.com
+      - key: AUTH_URL
+        sync: false
       # canonical URLs and Open Graph, e.g. https://portfolio-xxxx.onrender.com or your own domain (no trailing slash)
       - key: SITE_URL
         sync: false
