@@ -82,7 +82,7 @@ export function IconField({ value, onChange, allowNone }: { value: string | null
             <Input variant="secondary" placeholder="react, postgres, figma…" />
           </TextField>
           {query.trim() && (
-            <ul className="grid max-h-64 grid-cols-4 gap-1 overflow-y-auto sm:grid-cols-6" aria-label="Icon results">
+            <ul className="custom-scrollbar grid max-h-64 grid-cols-4 gap-1 overflow-y-auto pr-1 sm:grid-cols-6" aria-label="Icon results">
               {hits.map((h) => (
                 <li key={h.ref}>
                   <button
@@ -90,7 +90,7 @@ export function IconField({ value, onChange, allowNone }: { value: string | null
                     title={h.title}
                     aria-label={h.title}
                     onClick={() => choose(h.ref)}
-                    className={`grid w-full place-items-center gap-1 rounded-lg p-2 text-[10px] transition-colors duration-150 hover:bg-surface ${h.ref === value ? "bg-surface ring-1 ring-accent" : ""}`}
+                    className={`grid w-full place-items-center gap-1 rounded-lg p-2 text-[10px] transition-colors duration-150 hover:bg-surface ${h.ref === value ? "bg-surface ring-1 ring-accent ring-inset" : ""}`}
                   >
                     <Swatch mask={h.mask} />
                     <span className="w-full truncate text-center text-muted">{h.title}</span>

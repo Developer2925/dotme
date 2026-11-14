@@ -359,3 +359,7 @@ The SVG extractor required the template literal to start with `<svg`, but 753 ic
 Icons stay single-colour by design: chips draw the SVG as a CSS mask filled with the theme colour, so a full-colour logo becomes its silhouette. Showing brand colours would mean drawing the SVG as an image instead; not done.
 
 **Security review (inline, diff-scoped):** extraction still runs fixed patterns over the package's files as text, never executes them; the leading-markup alternatives start with distinct characters, so no catastrophic backtracking; output is used only as a CSS mask data URI, never inserted as markup. Findings: none. Not covered: the admin search UI in a browser (needs sign-in).
+
+## Icon picker: selected ring and scrollbar (2026-11-14)
+
+The selected result's `ring-1` is drawn outside its button, so the scrolling results list clipped it at the top and bottom; it is now `ring-inset`. The list uses a new admin utility, `custom-scrollbar` (`admin.css`): thin, no track, a thumb in the text colour at 22% (40% on hover), so it fits both themes; `pr-1` keeps the thumb off the last column. Checked in Chrome: the Claude Code result shows its full ring; a long list ("aws") shows the thin thumb in dark theme. Seen while checking: AWS service icons draw as solid squares, because each has a filled background shape and the single-colour mask keeps only the outline. CSS-only change; no security surface.
