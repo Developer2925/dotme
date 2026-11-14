@@ -12,6 +12,16 @@ describe("icon catalog", () => {
     expect(svg?.startsWith("<svg")).toBe(true);
     expect(svg?.endsWith("</svg>")).toBe(true);
   });
+  it("reads icons whose SVG starts with an XML declaration or comment", () => {
+    for (const slug of ["authy", "aws-amazon-athena", "apache-zookeeper"]) {
+      const svg = iconSvg(slug);
+      expect(svg?.startsWith("<svg"), slug).toBe(true);
+      expect(svg?.endsWith("</svg>"), slug).toBe(true);
+    }
+  });
+  it("every catalog icon has a usable SVG", () => {
+    expect(catalog().filter((i) => !iconSvg(i.slug)).map((i) => i.slug)).toEqual([]);
+  });
   it("refuses anything that is not a plain icon name", () => {
     for (const bad of ["../../package", "Post", "a/b", "", "x".repeat(70)]) expect(iconSvg(bad)).toBeNull();
     expect(iconSvg("no-such-icon-zz")).toBeNull();

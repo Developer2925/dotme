@@ -19,7 +19,7 @@ export function catalog(): CatalogIcon[] {
   const dir = DIR();
   const head = Buffer.alloc(160);
   index = readdirSync(dir)
-    .filter((f) => f.endsWith(".cjs") && f !== "index.cjs")
+    .filter((f) => f.endsWith(".cjs") && f !== "index.cjs" && f !== "types.cjs") // package helpers, not icons
     .map((f) => {
       const slug = f.slice(0, -4);
       const fd = openSync(join(dir, f), "r");
@@ -41,7 +41,9 @@ export function iconSvg(slug: string): string | null {
   let svg: string | null = null;
   try {
     const src = readFileSync(join(DIR(), `${slug}.cjs`), "utf8");
-    const pick = (variant: string) => new RegExp(`"${variant}": \`(<svg[\\s\\S]*?</svg>)\``).exec(src)?.[1] ?? null;
+    // some files start the SVG with an XML declaration, comment or doctype: skip those, keep only <svg>…</svg>
+    const lead = String.raw`(?:\s|<\?[\s\S]*?\?>|<!--[\s\S]*?-->|<!DOCTYPE[^>]*>)*`;
+    const pick = (variant: string) => new RegExp(`"${variant}": \`${lead}(<svg[\\s\\S]*?</svg>)\``).exec(src)?.[1] ?? null;
     svg = pick("mono") ?? pick("default");
   } catch {
     svg = null;
