@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/admin/require-admin";
 import logo from "@/assets/logo.webp";
+import { ThemeSwitch } from "../theme";
 
 const NAV = [
   ["/admin", "Content"],
@@ -39,6 +40,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Link href="/en" prefetch={false} className={`${item} text-muted`}>
               View site
             </Link>
+          </li>
+          <li>
+            <ThemeSwitch />
           </li>
         </ul>
       </nav>
