@@ -13,6 +13,7 @@ export function HeroEditor({ c, edit, icons }: P) {
   const h = c.hero;
   return (
     <div className="space-y-8">
+      <LText label="Welcome screen" value={h.welcome} onChange={(v) => edit((d) => void (d.hero.welcome = v))} max={120} />
       <LText label="Eyebrow" value={h.eyebrow} onChange={(v) => edit((d) => void (d.hero.eyebrow = v))} max={120} />
       <LText label="Greeting" value={h.greeting} onChange={(v) => edit((d) => void (d.hero.greeting = v))} max={80} />
       <LText label="Role" value={h.role} onChange={(v) => edit((d) => void (d.hero.role = v))} max={300} multiline />

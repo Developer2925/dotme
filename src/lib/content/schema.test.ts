@@ -99,3 +99,16 @@ describe("project images", () => {
     expect(publishableContent.safeParse(c).success).toBe(false);
   });
 });
+
+describe("hero.welcome", () => {
+  it("content saved before the welcome screen existed still parses, with the default text", () => {
+    const { welcome, ...hero } = seed.hero;
+    void welcome;
+    const r = draftContent.safeParse({ ...seed, hero });
+    expect(r.success && r.data.hero.welcome.en).toBe("Welcome");
+  });
+  it("EN is required and capped like other short fields", () => {
+    expect(draftContent.safeParse({ ...seed, hero: { ...seed.hero, welcome: { en: "", ja: "" } } }).success).toBe(false);
+    expect(draftContent.safeParse({ ...seed, hero: { ...seed.hero, welcome: { en: "x".repeat(121), ja: "" } } }).success).toBe(false);
+  });
+});

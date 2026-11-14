@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { ICON_KEYS } from "@/content/icon-keys";
+import en from "@/i18n/dictionaries/en";
+import ja from "@/i18n/dictionaries/ja";
 
 const text = (max: number) => z.string().trim().max(max);
 /** EN required, JA optional (the site falls back to EN). */
@@ -67,6 +69,8 @@ const step = z.strictObject({ id, school: localized(160), degree: localized(160)
 
 export const draftContent = z.strictObject({
   hero: z.strictObject({
+    /** Welcome screen shown while the page loads. Defaulted so content saved before it existed still parses. */
+    welcome: localized(120).default({ en: en.loader.welcome, ja: ja.loader.welcome }),
     eyebrow: localized(120),
     greeting: localized(80),
     role: localized(300),

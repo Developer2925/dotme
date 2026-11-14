@@ -15,6 +15,7 @@ const sid = (prefix: string, i: number) => `${prefix}-${String(i).padStart(3, "0
 /** Fallback content and the first draft: today's static content in the manager's shape. */
 export const seed: SiteContent = {
   hero: {
+    welcome: L((d) => d.loader.welcome),
     eyebrow: L((d) => d.hero.eyebrow),
     greeting: L((d) => d.hero.greeting),
     role: L((d) => d.hero.role),
