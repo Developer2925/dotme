@@ -47,7 +47,9 @@ export function Skills({ groups, title, kicker, t, details, children }: Props) {
                     )}
                   </span>
                   <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">{tierOf(s.level, tiers)}</span>
-                  <div
+                  {/* the track (full width) is what enters the view; the bar follows it. Observing the bar itself failed in
+                      Safari: at scaleX(0) it has no width, and WebKit never reports a zero-width box as intersecting */}
+                  <motion.div
                     role="meter"
                     aria-label={s.label}
                     aria-valuemin={0}
@@ -55,18 +57,21 @@ export function Skills({ groups, title, kicker, t, details, children }: Props) {
                     aria-valuenow={s.level}
                     aria-valuetext={tierOf(s.level, tiers)}
                     className="col-span-3 h-1 overflow-hidden rounded-full bg-muted"
+                    initial="empty"
+                    whileInView="full"
+                    viewport={{ once: true, margin: "-40px" }}
                   >
                     <motion.div
                       className="h-full origin-left rounded-full bg-coral"
                       style={{ width: `${s.level}%` }}
-                      initial={{ scaleX: 0 }}
-                      whileInView={{ scaleX: 1 }}
-                      viewport={{ once: true, margin: "-40px" }}
-                      // starts once the group's fade-in (Reveal, 0.6 s) is mostly done, and eases in and out so the fill is
-                      // seen travelling: with no delay and a strong ease-out it was 84% full while the group was still fading in
-                      transition={{ duration: 1.1, delay: 0.35 + 0.06 * i, ease: [0.65, 0, 0.35, 1] }}
+                      variants={{
+                        empty: { scaleX: 0 },
+                        // starts once the group's fade-in (Reveal, 0.6 s) is mostly done, and eases in and out so the fill is
+                        // seen travelling: with no delay and a strong ease-out it was 84% full while the group was still fading in
+                        full: { scaleX: 1, transition: { duration: 1.1, delay: 0.35 + 0.06 * i, ease: [0.65, 0, 0.35, 1] } },
+                      }}
                     />
-                  </div>
+                  </motion.div>
                   <Details fields={s.details} className="col-span-3" />
                 </li>
               ))}
