@@ -83,6 +83,7 @@ export function Avatar({ alt, chips }: Props) {
   return (
     <motion.div
       ref={ref}
+      data-water-anchor
       style={reduce ? undefined : { rotateX, rotateY, transformPerspective: 1000 }}
       className="relative aspect-square w-full max-w-[34rem]"
     >
