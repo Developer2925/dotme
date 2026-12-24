@@ -20,7 +20,12 @@ export function About({ t, title, details }: { t: Dictionary["about"]; title: st
             <p className="font-serif text-3xl leading-snug tracking-tight md:text-5xl">{t.lead}</p>
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t.body}</p>
+            <div className="mt-8 max-w-2xl space-y-4 text-lg leading-relaxed text-muted-foreground">
+              {/* blank lines in the body are paragraph breaks */}
+              {t.body.split(/\n\s*\n/).map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
           </Reveal>
         </div>
         <dl className="divide-y border-y">
