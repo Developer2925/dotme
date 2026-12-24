@@ -51,24 +51,6 @@ export function HeroEditor({ c, edit }: P) {
           />
         </div>
       </section>
-      <section className="space-y-4">
-        <h3 className="text-sm font-medium text-subtle">Example session card (no steps hides it)</h3>
-        <Text label="Prompt" value={h.session.prompt} onChange={(v) => edit((d) => void (d.hero.session.prompt = v))} max={80} />
-        <ItemList
-          title="Steps"
-          items={h.session.steps}
-          max={6}
-          onChange={(v) => edit((d) => void (d.hero.session.steps = v))}
-          create={() => ({ id: newId("step"), verb: "", detail: "" })}
-          name={(st) => `${st.verb} ${st.detail}`}
-          render={(st, set) => (
-            <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
-              <Text label="Verb" value={st.verb} onChange={(verb) => set({ ...st, verb })} max={8} />
-              <Text label="Detail" value={st.detail} onChange={(detail) => set({ ...st, detail })} max={48} />
-            </div>
-          )}
-        />
-      </section>
       <CustomFields value={h.custom} onChange={(v) => edit((d) => void (d.hero.custom = v))} />
     </div>
   );

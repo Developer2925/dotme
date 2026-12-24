@@ -81,15 +81,6 @@ export const HERO_EXTRAS = () => ({
     { en: "Open to conversations", ja: "お気軽にご相談ください" },
   ],
   now: { text: { en: "Sakura IMS v2", ja: "Sakura IMS v2" }, slug: "sakura-ims" },
-  session: {
-    prompt: "add per-clinic stock alerts to IMS",
-    steps: [
-      { id: "step-read", verb: "read", detail: "apps/api/src/stock.ts" },
-      { id: "step-edit", verb: "edit", detail: "3 files" },
-      { id: "step-test", verb: "test", detail: "41 passed" },
-      { id: "step-ship", verb: "ship", detail: "PR opened" },
-    ],
-  },
 });
 
 /** "How I work" steps under About, added with the Sumi & Shu redesign. Defaulted like HERO_EXTRAS. */
@@ -115,10 +106,8 @@ export const draftContent = z.strictObject({
     now: z
       .strictObject({ text: localized(60), slug: slug.or(z.literal("")) })
       .default(() => HERO_EXTRAS().now),
-    /** The example Claude Code session card; no steps hides it. */
-    session: z
-      .strictObject({ prompt: text(80), steps: z.array(z.strictObject({ id, verb: text(8).min(1), detail: text(48).min(1) })).max(6) })
-      .default(() => HERO_EXTRAS().session),
+    /** Retired example session card: still accepted so content saved before still parses, then dropped. */
+    session: z.unknown().transform(() => undefined).optional(),
     custom,
   }),
   about: z.strictObject({
@@ -169,7 +158,6 @@ function allIds(c: SiteContent): string[] {
   const ids = (f: CustomField[]) => f.map((x) => x.id);
   return [
     ...c.hero.tools.map((t) => t.id),
-    ...c.hero.session.steps.map((s) => s.id),
     ...c.about.loop.map((s) => s.id),
     ...c.skills.groups.flatMap((g) => [g.id, ...ids(g.custom), ...g.skills.flatMap((s) => [s.id, ...ids(s.custom)])]),
     ...c.experience.items.flatMap((r) => [r.id, ...ids(r.custom)]),

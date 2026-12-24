@@ -6,7 +6,6 @@ import { Turntable } from "./turntable";
 import { HeroWater } from "./water";
 
 export type ChipData = { label: string };
-export type SessionData = { prompt: string; steps: { id: string; verb: string; detail: string }[] };
 export type NowData = { text: string; href: string } | null;
 
 type Props = {
@@ -14,7 +13,6 @@ type Props = {
   chips: ChipData[];
   meta: string[];
   now: NowData;
-  session: SessionData;
   sections: number;
   details?: ResolvedField[];
 };
@@ -28,10 +26,10 @@ const SPOTS = [
 
 /**
  * Home hero (Figma "Home redesign — Sumi & Shu"): headline left, the 3D avatar turntable on the shu disc in the
- * middle (disc, ring and オム are drawn by HeroWater around [data-water-anchor]), lead + actions + meta right,
- * the example session card overlapping bottom-left. On phones it stacks: copy, actions, then the avatar.
+ * middle (disc, ring and オム are drawn by HeroWater around [data-water-anchor]), lead + actions + meta right.
+ * On phones it stacks: copy, actions, then the avatar.
  */
-export function Hero({ t, chips, meta, now, session, sections, details }: Props) {
+export function Hero({ t, chips, meta, now, sections, details }: Props) {
   const ctaBase =
     "inline-flex h-12 items-center justify-center rounded-[10px] px-6 text-[15px] font-medium transition-[transform,background-color,border-color] duration-150 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--chart-1)] lg:text-base";
   return (
@@ -92,27 +90,6 @@ export function Hero({ t, chips, meta, now, session, sections, details }: Props)
             />
           </div>
         </div>
-
-        {/* example session card */}
-        {session.steps.length > 0 && (
-          <figure className="group absolute bottom-[8%] left-[10.4%] z-30 hidden w-[min(440px,31vw)] rounded-2xl border border-border bg-card p-6 font-geist-mono shadow-[0_24px_48px_-8px_rgb(0_0_0/var(--hero-shadow-lg))] transition-[transform,box-shadow,border-color] duration-200 ease-out hover-fine:-translate-y-1 hover-fine:border-[color-mix(in_oklab,var(--chart-1)_45%,var(--border))] hover-fine:shadow-[0_36px_64px_-8px_rgb(0_0_0/var(--hero-shadow-lg))] lg:block">
-            <figcaption className="flex items-center justify-between text-xs text-[var(--hero-3)]">
-              {t.sessionLabel}
-              <span aria-hidden className="grid size-8 place-items-center rounded-md bg-[var(--chart-1)] font-serif text-[13px] font-semibold text-[#0e0e0c] transition-transform duration-200 ease-out group-hover:-rotate-6 group-hover:scale-105 motion-reduce:transition-none">
-                {t.sessionDone}
-              </span>
-            </figcaption>
-            {session.prompt && <p className="mt-3 text-sm font-medium text-foreground">&gt; {session.prompt}</p>}
-            <ol className="mt-3 space-y-3 text-[13px]">
-              {session.steps.map((s) => (
-                <li key={s.id} className="flex gap-4">
-                  <span className="w-8 shrink-0 text-[var(--chart-1)]">{s.verb}</span>
-                  <span className="truncate text-[var(--hero-2)]">{s.detail}</span>
-                </li>
-              ))}
-            </ol>
-          </figure>
-        )}
 
         {/* bottom rail */}
         <p aria-hidden className="absolute bottom-12 left-[5.5%] hidden whitespace-pre font-geist-mono text-xs text-[var(--hero-3)] lg:block">

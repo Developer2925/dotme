@@ -53,8 +53,6 @@ const ja: Dictionary = {
   },
   hero: {
     nowBuilding: "開発中",
-    sessionLabel: "claude code · セッション例",
-    sessionDone: "済",
     turnDrag: "ドラッグで回転",
     turnSwipe: "スワイプで回転",
     turnLabel: "アバターを回転",

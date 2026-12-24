@@ -15,9 +15,14 @@ export function ProjectCover({ src, alt, fallback, flat = false }: Props) {
   const y = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
   return (
     <div ref={ref} className={`relative aspect-[16/10] w-full overflow-hidden bg-accent [contain:paint] ${flat ? "" : "rounded-[20px]"}`}>
-      {src ? (
-        <motion.div className="absolute inset-0" style={reduce || flat ? undefined : { y, scale: 1.12 }}>
-          <Image src={src} alt={alt} fill sizes={flat ? "(min-width: 1024px) 45vw, 1px" : "(min-width: 1024px) 53vw, 100vw"} className={flat ? "object-contain p-6" : "object-cover"} />
+      {src && flat ? (
+        // sized to the screenshot itself (not the letterbox), so the rounded corners land on the image
+        <div className="absolute inset-6 flex items-center justify-center">
+          <Image src={src} alt={alt} width={1600} height={1000} sizes="(min-width: 1024px) 45vw, 1px" className="h-auto max-h-full w-auto max-w-full rounded-xl" />
+        </div>
+      ) : src ? (
+        <motion.div className="absolute inset-0" style={reduce ? undefined : { y, scale: 1.12 }}>
+          <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 53vw, 100vw" className="object-cover" />
         </motion.div>
       ) : (
         // no cover uploaded yet: the project name, quietly, instead of an empty box

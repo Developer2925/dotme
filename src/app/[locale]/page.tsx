@@ -65,7 +65,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           chips={resolveChips(c)}
           meta={c.hero.meta.map((m) => pick(m, locale)).filter(Boolean)}
           now={c.hero.now.slug ? { text: pick(c.hero.now.text, locale), href: `/${locale}/projects/${c.hero.now.slug}` } : null}
-          session={c.hero.session}
           sections={SECTIONS.length}
           details={details("hero")}
         />

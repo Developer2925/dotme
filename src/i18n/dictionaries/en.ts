@@ -51,8 +51,6 @@ const en = {
   },
   hero: {
     nowBuilding: "now building",
-    sessionLabel: "claude code · example session",
-    sessionDone: "済",
     turnDrag: "drag to turn",
     turnSwipe: "swipe to turn",
     turnLabel: "Turn avatar",
