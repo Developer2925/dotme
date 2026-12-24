@@ -11,6 +11,7 @@ import { Projects } from "@/components/sections/projects";
 import { Skills } from "@/components/sections/skills";
 import { TrackedRepos } from "@/components/sections/tracked-repos";
 import { StackSection } from "@/components/stack-section";
+import { SECTIONS } from "@/components/section-ids";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { getContent } from "@/lib/content/get-content";
@@ -27,7 +28,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const t = getDictionary(locale);
   const s = t.sections;
   const c = await getContent();
-  const hero = { ...t.hero, eyebrow: pick(c.hero.eyebrow, locale), greeting: pick(c.hero.greeting, locale), role: pick(c.hero.role, locale) };
+  const hero = { ...t.hero, greeting: pick(c.hero.greeting, locale), role: pick(c.hero.role, locale) };
   const about = {
     ...t.about,
     lead: pick(c.about.lead, locale),
@@ -76,7 +77,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   return (
     <div className="relative">
       <StackSection id="home" first label={t.nav.home}>
-        <Hero t={hero} chips={resolveChips(c)} details={details("hero")} />
+        <Hero
+          t={hero}
+          chips={resolveChips(c)}
+          meta={c.hero.meta.map((m) => pick(m, locale)).filter(Boolean)}
+          now={c.hero.now.slug ? { text: pick(c.hero.now.text, locale), href: `/${locale}/projects/${c.hero.now.slug}` } : null}
+          session={c.hero.session}
+          sections={SECTIONS.length}
+          details={details("hero")}
+        />
       </StackSection>
       <StackSection id="about" label={s.about}>
         <About t={about} title={s.about} details={details("about")} />

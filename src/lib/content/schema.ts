@@ -39,8 +39,9 @@ export const imageRef = z.strictObject({
   alt: z.strictObject({ en: text(140), ja: text(140) }), // empty alt falls back to the project title
 });
 
+const slug = z.string().regex(/^[a-z0-9-]{2,48}$/);
 const project = z.strictObject({
-  slug: z.string().regex(/^[a-z0-9-]{2,48}$/),
+  slug,
   title: text(80).min(1),
   lines: z.tuple([text(24).min(1), text(24).min(1)]),
   kind: z.enum(["professional", "personal"]),
@@ -72,14 +73,44 @@ const role = z.strictObject({
 });
 const step = z.strictObject({ id, school: localized(160), degree: localized(160), period: text(40).min(1), note: localized(400), custom });
 
+/** Hero extras added with the Sumi & Shu redesign. Defaulted so content saved before them still parses. */
+export const HERO_EXTRAS = () => ({
+  meta: [
+    { en: "名古屋", ja: "名古屋" },
+    { en: "English · 日本語", ja: "English · 日本語" },
+    { en: "Open to conversations", ja: "お気軽にご相談ください" },
+  ],
+  now: { text: { en: "Sakura IMS v2", ja: "Sakura IMS v2" }, slug: "sakura-ims" },
+  session: {
+    prompt: "add per-clinic stock alerts to IMS",
+    steps: [
+      { id: "step-read", verb: "read", detail: "apps/api/src/stock.ts" },
+      { id: "step-edit", verb: "edit", detail: "3 files" },
+      { id: "step-test", verb: "test", detail: "41 passed" },
+      { id: "step-ship", verb: "ship", detail: "PR opened" },
+    ],
+  },
+});
+
 export const draftContent = z.strictObject({
   hero: z.strictObject({
     /** Welcome screen shown while the page loads. Defaulted so content saved before it existed still parses. */
     welcome: localized(120).default({ en: en.loader.welcome, ja: ja.loader.welcome }),
-    eyebrow: localized(120),
+    /** Retired with the Sumi & Shu hero: still accepted so content saved before still parses, then dropped. */
+    eyebrow: z.unknown().transform(() => undefined).optional(),
     greeting: localized(80),
     role: localized(300),
     tools: z.array(z.strictObject({ id, label: text(40).min(1), icon: iconKey })).max(12),
+    /** Short lines under the actions (place, languages, availability). */
+    meta: z.array(localized(60)).max(4).default(() => HERO_EXTRAS().meta),
+    /** "now building" link to a project page; an empty slug hides it. */
+    now: z
+      .strictObject({ text: localized(60), slug: slug.or(z.literal("")) })
+      .default(() => HERO_EXTRAS().now),
+    /** The example Claude Code session card; no steps hides it. */
+    session: z
+      .strictObject({ prompt: text(80), steps: z.array(z.strictObject({ id, verb: text(8).min(1), detail: text(48).min(1) })).max(6) })
+      .default(() => HERO_EXTRAS().session),
     custom,
   }),
   about: z.strictObject({
@@ -129,6 +160,7 @@ function allIds(c: SiteContent): string[] {
   const ids = (f: CustomField[]) => f.map((x) => x.id);
   return [
     ...c.hero.tools.map((t) => t.id),
+    ...c.hero.session.steps.map((s) => s.id),
     ...c.skills.groups.flatMap((g) => [g.id, ...ids(g.custom), ...g.skills.flatMap((s) => [s.id, ...ids(s.custom)])]),
     ...c.experience.items.flatMap((r) => [r.id, ...ids(r.custom)]),
     ...c.education.items.flatMap((s) => [s.id, ...ids(s.custom)]),
@@ -140,6 +172,9 @@ function allIds(c: SiteContent): string[] {
 
 /** Stricter checks that only gate Publish, so a half-finished draft can still be saved. */
 export const publishableContent = draftContent.superRefine((c, ctx) => {
+  const now = c.hero.now.slug;
+  if (now && !c.projects.items.some((p) => p.slug === now))
+    ctx.addIssue({ code: "custom", path: ["hero"], message: `"Now building" links to a missing project: ${now}` });
   for (const s of dupes(c.projects.items.map((p) => p.slug))) ctx.addIssue({ code: "custom", path: ["projects"], message: `Duplicate slug: ${s}` });
   for (const i of dupes(allIds(c))) ctx.addIssue({ code: "custom", path: [], message: `Duplicate id: ${i}` });
   for (const p of c.projects.items) {

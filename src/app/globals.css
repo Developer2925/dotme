@@ -93,6 +93,10 @@
   --font-sans: var(--font-inter), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans CJK JP", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-playfair), "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", "Noto Serif JP", ui-serif, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  /* hero (Sumi & Shu): Bricolage display, Geist text, Geist Mono for the session card and rails */
+  --font-display: var(--nf-bricolage), var(--nf-geist), "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  --font-geist: var(--nf-geist), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+  --font-geist-mono: var(--nf-geist-mono), ui-monospace, "Hiragino Sans", monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -245,3 +249,30 @@ html[data-jumping] [data-reveal] {
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* Hero in the Sumi & Shu palette (Figma variables): warm ink text, shu disc and seal, kin dots.
+   The page background stays the site's, so the hero meets the next section without a seam. */
+.hero-sumi {
+  --chart-1: #e8452c;
+  --foreground: #1a1916;
+  --hero-2: #4f4a42;
+  --hero-3: #6b655b;
+  --card: #e9e3d7;
+  --border: #cfc7b8;
+  --kin: #8a6a35;
+  --hero-cta-hover: #2c2a26;
+  --hero-shadow: 0.08;
+  --hero-shadow-lg: 0.14;
+}
+.dark .hero-sumi {
+  --foreground: #f2ede3;
+  --hero-2: #ada79c;
+  --hero-3: #8c867b;
+  --card: #1a1916;
+  --border: #2c2a26;
+  --kin: #c9a36a;
+  --hero-cta-hover: #ffffff;
+  --hero-shadow: 0.45;
+  --hero-shadow-lg: 0.55;
+}
+

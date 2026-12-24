@@ -7,14 +7,14 @@ describe("sceneLayout", () => {
   it("centres the disc on the avatar face, in canvas pixels", () => {
     const l = sceneLayout(rect(0, 0, 1440, 900), rect(800, 200, 500, 500), 1);
     expect(l.cx).toBe(1050);
-    expect(l.cy).toBeCloseTo(200 + 500 * 0.36);
-    expect(l.r).toBeCloseTo(500 * 0.4);
+    expect(l.cy).toBeCloseTo(200 + 500 * 0.26);
+    expect(l.r).toBeCloseTo(500 * 0.366);
   });
 
   it("is relative to the hero, not the viewport, and scales by dpr", () => {
     const l = sceneLayout(rect(0, -300, 1000, 800), rect(400, -100, 200, 200), 2);
     expect(l.cx).toBe(1000); // (400 + 100) * 2
-    expect(l.cy).toBeCloseTo((200 + 200 * 0.36) * 2);
+    expect(l.cy).toBeCloseTo((200 + 200 * 0.26) * 2);
   });
 
   it("falls back to the right half when the avatar is not measurable", () => {

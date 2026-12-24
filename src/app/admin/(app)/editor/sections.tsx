@@ -14,7 +14,6 @@ export function HeroEditor({ c, edit }: P) {
   return (
     <div className="space-y-8">
       <LText label="Welcome screen" value={h.welcome} onChange={(v) => edit((d) => void (d.hero.welcome = v))} max={120} />
-      <LText label="Eyebrow" value={h.eyebrow} onChange={(v) => edit((d) => void (d.hero.eyebrow = v))} max={120} />
       <LText label="Greeting" value={h.greeting} onChange={(v) => edit((d) => void (d.hero.greeting = v))} max={80} />
       <LText label="Role" value={h.role} onChange={(v) => edit((d) => void (d.hero.role = v))} max={300} multiline />
       <ItemList
@@ -31,10 +30,51 @@ export function HeroEditor({ c, edit }: P) {
           </div>
         )}
       />
+      <ItemList
+        title="Lines under the buttons (place, languages, availability)"
+        items={h.meta}
+        max={4}
+        onChange={(v) => edit((d) => void (d.hero.meta = v))}
+        create={E}
+        name={(m) => m.en}
+        render={(m, set) => <LText label="Text" value={m} onChange={set} max={60} />}
+      />
+      <section className="space-y-4">
+        <h3 className="text-sm font-medium text-subtle">“Now building” link</h3>
+        <div className="grid gap-4 sm:grid-cols-[1fr_16rem]">
+          <LText label="Link text" value={h.now.text} onChange={(v) => edit((d) => void (d.hero.now.text = v))} max={60} />
+          <Pick
+            label="Project it opens"
+            value={h.now.slug || HIDDEN}
+            options={[HIDDEN, ...c.projects.items.map((p) => p.slug)]}
+            onChange={(v) => edit((d) => void (d.hero.now.slug = v === HIDDEN ? "" : v))}
+          />
+        </div>
+      </section>
+      <section className="space-y-4">
+        <h3 className="text-sm font-medium text-subtle">Example session card (no steps hides it)</h3>
+        <Text label="Prompt" value={h.session.prompt} onChange={(v) => edit((d) => void (d.hero.session.prompt = v))} max={80} />
+        <ItemList
+          title="Steps"
+          items={h.session.steps}
+          max={6}
+          onChange={(v) => edit((d) => void (d.hero.session.steps = v))}
+          create={() => ({ id: newId("step"), verb: "", detail: "" })}
+          name={(st) => `${st.verb} ${st.detail}`}
+          render={(st, set) => (
+            <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
+              <Text label="Verb" value={st.verb} onChange={(verb) => set({ ...st, verb })} max={8} />
+              <Text label="Detail" value={st.detail} onChange={(detail) => set({ ...st, detail })} max={48} />
+            </div>
+          )}
+        />
+      </section>
       <CustomFields value={h.custom} onChange={(v) => edit((d) => void (d.hero.custom = v))} />
     </div>
   );
 }
+
+const HIDDEN = "(hidden)";
 
 const ABOUT = [
   ["lead", "Lead", 200],

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono, Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/navbar/navbar";
 import { Cursor } from "@/components/cursor";
@@ -19,6 +19,10 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
 // small labels only: not worth a place in the critical path
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap", preload: false });
+// hero faces (Figma: Bricolage Grotesque headline, Geist lead, Geist Mono rails); mono is small text, not preloaded
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--nf-bricolage", display: "swap", axes: ["opsz"] });
+const geist = Geist({ subsets: ["latin"], variable: "--nf-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--nf-geist-mono", display: "swap", preload: false });
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
@@ -59,7 +63,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${inter.variable} ${playfair.variable} ${jetbrains.variable}`}
+      className={`${inter.variable} ${playfair.variable} ${jetbrains.variable} ${bricolage.variable} ${geist.variable} ${geistMono.variable}`}
     >
       {/* extensions (e.g. ColorZilla) add attributes to <body> before React hydrates */}
       <body suppressHydrationWarning>

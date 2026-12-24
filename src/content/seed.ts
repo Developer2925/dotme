@@ -1,7 +1,7 @@
 import en from "@/i18n/dictionaries/en";
 import ja from "@/i18n/dictionaries/ja";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import type { SiteContent } from "@/lib/content/schema";
+import { HERO_EXTRAS, type SiteContent } from "@/lib/content/schema";
 import { education } from "./education";
 import { experience } from "./experience";
 import { HERO_TOOLS } from "./hero-tools";
@@ -16,10 +16,10 @@ const sid = (prefix: string, i: number) => `${prefix}-${String(i).padStart(3, "0
 export const seed: SiteContent = {
   hero: {
     welcome: L((d) => d.loader.welcome),
-    eyebrow: L((d) => d.hero.eyebrow),
     greeting: L((d) => d.hero.greeting),
     role: L((d) => d.hero.role),
     tools: HERO_TOOLS.map(([label, icon], i) => ({ id: sid("tool", i), label, icon })),
+    ...HERO_EXTRAS(),
     custom: [],
   },
   about: {

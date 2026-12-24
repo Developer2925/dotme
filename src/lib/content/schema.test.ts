@@ -129,3 +129,47 @@ describe("icon values", () => {
     for (const bad of ["../x", "Postgres", "img:xyz", "a b", "", "x".repeat(70), "javascript:alert(1)"]) expect(withSkillIcon(bad)).toBe(false);
   });
 });
+
+describe("hero extras (meta, now building, session card)", () => {
+  it("content saved before they existed still parses, with the defaults", () => {
+    const { meta, now, session, ...hero } = seed.hero;
+    void [meta, now, session];
+    const r = draftContent.safeParse({ ...seed, hero });
+    expect(r.success).toBe(true);
+    if (!r.success) return;
+    expect(r.data.hero.meta.map((m) => m.en)).toEqual(["名古屋", "English · 日本語", "Open to conversations"]);
+    expect(r.data.hero.now.slug).toBe("sakura-ims");
+    expect(r.data.hero.session.steps.map((s) => s.verb)).toEqual(["read", "edit", "test", "ship"]);
+  });
+  it("the now-building link must point at an existing project to publish; empty hides it", () => {
+    const c = clone();
+    c.hero.now.slug = "no-such-project";
+    expect(draftContent.safeParse(c).success).toBe(true);
+    expect(publishableContent.safeParse(c).success).toBe(false);
+    c.hero.now.slug = "";
+    expect(publishableContent.safeParse(c).success).toBe(true);
+  });
+  it("refuses a slug that is not a slug, and caps the session card", () => {
+    const c = clone();
+    c.hero.now.slug = "https://evil.example";
+    expect(draftContent.safeParse(c).success).toBe(false);
+    const d = clone();
+    d.hero.session.steps = Array.from({ length: 7 }, (_, i) => ({ id: `step-${i}xx`, verb: "read", detail: "x" }));
+    expect(draftContent.safeParse(d).success).toBe(false);
+  });
+  it("session step ids count toward duplicate ids", () => {
+    const c = clone();
+    c.hero.session.steps[1].id = c.hero.session.steps[0].id;
+    expect(publishableContent.safeParse(c).success).toBe(false);
+  });
+});
+
+describe("hero.eyebrow (retired)", () => {
+  it("content saved with an eyebrow still parses and publishes, and the eyebrow is dropped", () => {
+    const c = { ...clone(), hero: { ...clone().hero, eyebrow: { en: "Old label", ja: "" } } };
+    const r = publishableContent.safeParse(c);
+    expect(r.success).toBe(true);
+    expect(r.success && "eyebrow" in r.data.hero && r.data.hero.eyebrow !== undefined).toBe(false);
+    expect(JSON.parse(JSON.stringify(r.success && r.data.hero)).eyebrow).toBeUndefined();
+  });
+});

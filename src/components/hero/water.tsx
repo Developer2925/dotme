@@ -54,9 +54,9 @@ void main(){
   o = vec4(col, 1.);
 }`;
 
-function readColors(): { colors: SceneColors; dark: boolean; spec: [number, number, number]; serif: string } {
+function readColors(host: HTMLElement): { colors: SceneColors; dark: boolean; spec: [number, number, number]; serif: string } {
   const root = document.documentElement;
-  const css = getComputedStyle(root);
+  const css = getComputedStyle(host); // the hero scopes its own palette (shu disc, sumi ink)
   const v = (name: string) => css.getPropertyValue(name).trim();
   const dark = root.classList.contains("dark");
   return {
@@ -93,7 +93,7 @@ export function HeroWater() {
       H = Math.max(1, Math.round(hr.height * dpr));
       scene.width = W;
       scene.height = H;
-      const { colors, serif } = readColors();
+      const { colors, serif } = readColors(host);
       const c = scene.getContext("2d");
       if (c) drawScene(c, W, H, sceneLayout(hr, anchor, dpr), colors, serif);
     };
@@ -187,7 +187,7 @@ export function HeroWater() {
 
     const uploadScene = () => {
       paintScene();
-      const read = readColors();
+      const read = readColors(host);
       spec = read.spec;
       specAmt = read.dark ? 0.22 : 0.35;
       if (sceneTex) gl.deleteTexture(sceneTex);
