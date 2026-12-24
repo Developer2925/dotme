@@ -13,7 +13,6 @@
     "@heroui/react": "3.2.7",
     "@heroui/styles": "3.2.7",
     "axios": "^1.21.1",
-    "gsap": "^3.15.1",
     "locomotive-scroll": "^5.0.2",
     "mongodb": "^7.9.0",
     "motion": "^14.13.0",

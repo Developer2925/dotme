@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Bricolage_Grotesque, Geist, Geist_Mono, Inter, JetBrains_Mono, Playfair_Display } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono, Inter, JetBrains_Mono, Playfair_Display, Shippori_Mincho } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Navbar } from "@/components/navbar/navbar";
 import { Cursor } from "@/components/cursor";
+import { HeroWater } from "@/components/hero/water";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { Welcome } from "@/components/welcome";
 import { TransitionProvider } from "@/components/transition/transition-provider";
@@ -23,6 +24,8 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrai
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--nf-bricolage", display: "swap", axes: ["opsz"] });
 const geist = Geist({ subsets: ["latin"], variable: "--nf-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--nf-geist-mono", display: "swap", preload: false });
+// section-title kanji (Figma: Shippori Mincho SemiBold); a few glyphs per page, so not preloaded
+const mincho = Shippori_Mincho({ subsets: ["latin"], weight: "600", variable: "--nf-mincho", display: "swap", preload: false });
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
@@ -31,7 +34,7 @@ export function generateStaticParams() {
 }
 
 // dark is the default theme; ThemeColor (client) switches it to the light background when that theme is on
-export const viewport: Viewport = { themeColor: "#141414" };
+export const viewport: Viewport = { themeColor: "#0e0e0c" };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -63,7 +66,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${inter.variable} ${playfair.variable} ${jetbrains.variable} ${bricolage.variable} ${geist.variable} ${geistMono.variable}`}
+      className={`${inter.variable} ${playfair.variable} ${jetbrains.variable} ${bricolage.variable} ${geist.variable} ${geistMono.variable} ${mincho.variable}`}
     >
       {/* extensions (e.g. ColorZilla) add attributes to <body> before React hydrates */}
       <body suppressHydrationWarning>
@@ -81,6 +84,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           </TransitionProvider>
           <SmoothScroll />
           <Cursor />
+          <HeroWater page />
         </ThemeProvider>
       </body>
     </html>

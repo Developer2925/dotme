@@ -95,10 +95,10 @@ export function Hero({ t, chips, meta, now, session, sections, details }: Props)
 
         {/* example session card */}
         {session.steps.length > 0 && (
-          <figure className="absolute bottom-[8%] left-[10.4%] z-30 hidden w-[min(440px,31vw)] rounded-2xl border border-border bg-card p-6 font-geist-mono shadow-[0_24px_48px_-8px_rgb(0_0_0/var(--hero-shadow-lg))] transition-[transform,box-shadow] duration-200 ease-out hover-fine:-translate-y-[3px] hover-fine:shadow-[0_32px_56px_-8px_rgb(0_0_0/var(--hero-shadow-lg))] lg:block">
+          <figure className="group absolute bottom-[8%] left-[10.4%] z-30 hidden w-[min(440px,31vw)] rounded-2xl border border-border bg-card p-6 font-geist-mono shadow-[0_24px_48px_-8px_rgb(0_0_0/var(--hero-shadow-lg))] transition-[transform,box-shadow,border-color] duration-200 ease-out hover-fine:-translate-y-1 hover-fine:border-[color-mix(in_oklab,var(--chart-1)_45%,var(--border))] hover-fine:shadow-[0_36px_64px_-8px_rgb(0_0_0/var(--hero-shadow-lg))] lg:block">
             <figcaption className="flex items-center justify-between text-xs text-[var(--hero-3)]">
               {t.sessionLabel}
-              <span aria-hidden className="grid size-8 place-items-center rounded-md bg-[var(--chart-1)] font-serif text-[13px] font-semibold text-[#0e0e0c]">
+              <span aria-hidden className="grid size-8 place-items-center rounded-md bg-[var(--chart-1)] font-serif text-[13px] font-semibold text-[#0e0e0c] transition-transform duration-200 ease-out group-hover:-rotate-6 group-hover:scale-105 motion-reduce:transition-none">
                 {t.sessionDone}
               </span>
             </figcaption>

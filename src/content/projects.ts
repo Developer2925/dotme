@@ -110,22 +110,6 @@ export const projects: Project[] = [
     stack: ["TypeScript", "React", "Load-tested"],
   },
   {
-    slug: "job-portal",
-    title: "Sakura Job Portal",
-    lines: ["Sakura", "Job Portal"],
-    kind: "professional",
-    year: "2026",
-    summary: {
-      en: "Recruitment platform for Japanese and international hiring.",
-      ja: "日本人・外国人採用のための求人プラットフォーム。",
-    },
-    description: {
-      en: "Separate portals for job seekers, recruiters and admins on one real-time API, designed for large scale.",
-      ja: "求職者・採用担当・管理者の 3 つのポータルを、リアルタイム API で連携。大規模運用を想定した設計。",
-    },
-    stack: ["React", "Express", "Socket.io", "MySQL", "Redis", "Docker"],
-  },
-  {
     slug: "appointment-ms",
     title: "Appointment Management System",
     lines: ["Appointment", "System"],

@@ -92,6 +92,14 @@ export const HERO_EXTRAS = () => ({
   },
 });
 
+/** "How I work" steps under About, added with the Sumi & Shu redesign. Defaulted like HERO_EXTRAS. */
+export const ABOUT_LOOP = () => [
+  { id: "loop-brief", title: { en: "Brief", ja: "ヒアリング" }, text: { en: "Talk to the clinic, write the spec", ja: "現場の声を聞いて、仕様にまとめる" } },
+  { id: "loop-build", title: { en: "Build", ja: "開発" }, text: { en: "Claude Code + MCP on the real repo", ja: "実際のリポジトリで Claude Code と MCP を使う" } },
+  { id: "loop-review", title: { en: "Review", ja: "レビュー" }, text: { en: "Tests, audit, my own read of every diff", ja: "テストと監査、差分はすべて自分の目でも確認" } },
+  { id: "loop-ship", title: { en: "Ship", ja: "リリース" }, text: { en: "Deploy, watch, iterate", ja: "デプロイして、様子を見て、改善を重ねる" } },
+];
+
 export const draftContent = z.strictObject({
   hero: z.strictObject({
     /** Welcome screen shown while the page loads. Defaulted so content saved before it existed still parses. */
@@ -120,6 +128,7 @@ export const draftContent = z.strictObject({
     languages: localized(160),
     degree: localized(160),
     focus: localized(160),
+    loop: z.array(z.strictObject({ id, title: localized(24), text: localized(80) })).max(4).default(ABOUT_LOOP),
     custom,
   }),
   projects: z.strictObject({ items: z.array(project).max(30), custom }),
@@ -161,6 +170,7 @@ function allIds(c: SiteContent): string[] {
   return [
     ...c.hero.tools.map((t) => t.id),
     ...c.hero.session.steps.map((s) => s.id),
+    ...c.about.loop.map((s) => s.id),
     ...c.skills.groups.flatMap((g) => [g.id, ...ids(g.custom), ...g.skills.flatMap((s) => [s.id, ...ids(s.custom)])]),
     ...c.experience.items.flatMap((r) => [r.id, ...ids(r.custom)]),
     ...c.education.items.flatMap((s) => [s.id, ...ids(s.custom)]),

@@ -25,6 +25,8 @@ const ja: Dictionary = {
     contact: "お問い合わせ",
     menu: "メニューを開く",
     close: "メニューを閉じる",
+    name: "Om Dhakulkar",
+    cta: "お問い合わせ",
     primary: "メイン",
   },
   toggles: {
@@ -42,6 +44,8 @@ const ja: Dictionary = {
     education: "学歴",
     contact: "お問い合わせ",
   },
+  /** Small label beside each section title, in the other language (Figma: kanji next to the English title) */
+  sectionsAlt: { about: "About", projects: "Projects", skills: "Skills", experience: "Experience", education: "Education", contact: "Contact" },
   loader: {
     welcome: "ようこそ",
     loading: "読み込み中",
@@ -62,6 +66,7 @@ const ja: Dictionary = {
     role: "名古屋で、Claude を活用した業務システムと AI ツールをつくるバイリンガル（英・日）システムエンジニア。",
   },
   about: {
+    tagline: "名古屋で働くバイリンガルエンジニアと、その仕事の進め方",
     lead: "現場の複雑な業務を、落ち着いて使える確かなソフトウェアに。",
     body: "名古屋の医療法人さくら会で働くバイリンガル（英・日）システムエンジニアです。グループの社内システムを設計から実装まで一貫して担当し、Claude・MCP・エージェントを日常の道具として、計画・実装・レビュー・セキュリティ監査まで活用しています。",
     basedLabel: "拠点",
@@ -74,28 +79,18 @@ const ja: Dictionary = {
     focus: "業務システム · Claude を使った AI ツール",
   },
   projects: {
+    tagline: "さくら会の業務システムと、個人で作っているもの",
     professional: "業務",
     personal: "個人",
-    tabsLabel: "プロジェクトの種類",
-    screenshot: "画面は近日公開",
-    region: "プロジェクト",
-    choose: "プロジェクトを選択",
-    details: "プロジェクト詳細",
-    overview: "概要",
-    stack: "技術",
-    open: "詳細を見る",
-    prev: "前のプロジェクト",
-    next: "次のプロジェクト",
-    status: "プロジェクト {n} / {total}：{name}",
-    hint: "スクロールで閲覧",
+    open: "事例を読む",
   },
   skills: {
-    kicker: "よく使う技術",
+    kicker: "ここにあるスキルは、すべて実際のプロジェクトに基づいています。レベルは自己評価です",
   },
   skillsUi: {
     used: "件のプロジェクト",
+    usedOne: "件のプロジェクト",
     tiers: "学習中|中級|上級|エキスパート",
-    note: "レベルは自己評価です。プロジェクト数は上記のプロジェクトから算出しています。",
   },
   activity: {
     title: "GitHub アクティビティ",
@@ -133,10 +128,10 @@ const ja: Dictionary = {
   pet: {
     home: "こんにちは！スクロールについていくよ。",
     about: "ひとこと紹介：バイリンガル、名古屋在住。",
-    projects: "スクロールでプロジェクトをめくれるよ。詳細ページもあるよ。",
-    skills: "ここにあるスキルは、すべて実際のプロジェクトに基づいています。",
-    experience: "スクロールすると線が伸びていくよ。",
-    education: "スクロールでステッパーが動くよ。新しい順です。",
+    projects: "タイトルにカーソルを合わせるとプレビューが見られるよ。個人制作は下にまとめてあるね。",
+    skills: "赤い目盛りはエキスパート。グリッドのマスに触れると、その日の件数が見られるよ。",
+    experience: "赤い点が、いまの職場だよ。",
+    education: "新しい順だよ。赤い線がいちばん新しい学び。",
     contact: "話してみたい？ここからどうぞ。",
     next: "{name}へスクロール",
     top: "トップに戻る",
@@ -154,7 +149,7 @@ const ja: Dictionary = {
     message: "メッセージ",
     namePlaceholder: "例：山田 太郎",
     emailPlaceholder: "you@example.com",
-    messageHint: "10〜4000 文字",
+    messageHint: "10〜4000 文字で入力してください",
     send: "送信する",
     sending: "送信中…",
     sentTitle: "ありがとうございます！",
@@ -169,8 +164,8 @@ const ja: Dictionary = {
     privacy: "返信のためにのみ使用します。IP アドレスは保存しません。",
     footer: "© 2026 Om Dhakulkar",
   },
-  experienceKicker: "職歴",
-  educationKicker: "スクロールで進む",
+  experienceKicker: "これまでの職歴（新しい順）",
+  educationKicker: "日本語学校、工学部、そしてそれ以前",
   skip: "本文へスキップ",
 };
 

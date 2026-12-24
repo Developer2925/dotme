@@ -2,65 +2,78 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* User palette — light */
+/* Sumi & Shu palette (Figma variables) — light */
 :root {
-  --background: #E9E4D8;
-  --foreground: #1E1E1E;
-  --card: #F4EFE4;
-  --card-foreground: #1E1E1E;
-  --popover: #F4EFE4;
-  --popover-foreground: #1E1E1E;
-  --primary: #2E2E2E;
-  --primary-foreground: #E6E4D7;
-  --secondary: #D8D2C4;
-  --secondary-foreground: #2E2E2E;
-  --muted: #CFC8B8;
-  --muted-foreground: #5E5A52;
-  --accent: #E6E4D7;
-  --accent-foreground: #2E2E2E;
-  --destructive: #DC2626;
-  --destructive-foreground: #FFFFFF;
-  --border: #D2CBBB;
-  --input: #D2CBBB;
-  --ring: #2E2E2E;
-  --chart-1: #F26A4B;
-  --chart-2: #1E1E1E;
-  --chart-3: #5E5A52;
-  --chart-4: #A89F8F;
-  --chart-5: #CFC8B8;
+  --background: #f2ede3;
+  --foreground: #1a1916;
+  --card: #e9e3d7;
+  --card-foreground: #1a1916;
+  --popover: #e9e3d7;
+  --popover-foreground: #1a1916;
+  --primary: #1a1916;
+  --primary-foreground: #f2ede3;
+  --secondary: #e9e3d7;
+  --secondary-foreground: #1a1916;
+  --muted: #e9e3d7;
+  --muted-foreground: #4f4a42;
+  --accent: #e2dccf;
+  --accent-foreground: #1a1916;
+  --destructive: #c23a22;
+  --destructive-foreground: #ffffff;
+  --border: #cfc7b8;
+  --input: #cfc7b8;
+  --ring: #1a1916;
+  --chart-1: #e8452c;
+  --chart-2: #1a1916;
+  --chart-3: #4f4a42;
+  --chart-4: #a39b8c;
+  --chart-5: #cfc7b8;
   --radius: 0.5rem;
   --shadow-color: 0 0 0;
-  --shadow-opacity: 0.1;
+  --shadow-opacity: 0.08;
   --letter-spacing: 0.01em;
+  /* text tiers and accents used across sections */
+  --hero-2: #4f4a42;
+  --hero-3: #6b655b;
+  --kin: #8a6a35;
+  --hero-cta-hover: #2c2a26;
+  --hero-shadow: 0.08;
+  --hero-shadow-lg: 0.14;
 }
 
-/* User palette — dark (default theme) */
+/* Sumi & Shu palette — dark (default theme) */
 .dark {
-  --background: #141414;
-  --foreground: #E8E3DA;
-  --card: #1C1C1C;
-  --card-foreground: #E8E3DA;
-  --popover: #1C1C1C;
-  --popover-foreground: #E8E3DA;
-  --primary: #D1CFC0;
-  --primary-foreground: #363636;
-  --secondary: #222222;
-  --secondary-foreground: #D1CFC0;
-  --muted: #2A2A2A;
-  --muted-foreground: #8E8A83;
-  --accent: #363636;
-  --accent-foreground: #D1CFC0;
-  --destructive: #EF4444;
-  --destructive-foreground: #FFFFFF;
-  --border: #2C2C2C;
-  --input: #2C2C2C;
-  --ring: #D1CFC0;
-  --chart-1: #F26A4B;
-  --chart-2: #D9CFC2;
-  --chart-3: #8E8A83;
-  --chart-4: #5C5A56;
-  --chart-5: #3B3B3B;
-  --shadow-opacity: 0.3;
+  --background: #0e0e0c;
+  --foreground: #f2ede3;
+  --card: #1a1916;
+  --card-foreground: #f2ede3;
+  --popover: #1a1916;
+  --popover-foreground: #f2ede3;
+  --primary: #f2ede3;
+  --primary-foreground: #1a1916;
+  --secondary: #1a1916;
+  --secondary-foreground: #f2ede3;
+  --muted: #1a1916;
+  --muted-foreground: #ada79c;
+  --accent: #23221e;
+  --accent-foreground: #f2ede3;
+  --destructive: #ef5a40;
+  --destructive-foreground: #ffffff;
+  --border: #2c2a26;
+  --input: #2c2a26;
+  --ring: #f2ede3;
+  --chart-1: #e8452c;
+  --chart-2: #f2ede3;
+  --chart-3: #ada79c;
+  --chart-4: #5c5850;
+  --chart-5: #2c2a26;
+  --shadow-opacity: 0.45;
+  --hero-2: #ada79c;
+  --hero-3: #8c867b;
+  --kin: #c9a36a;
+  --hero-cta-hover: #ffffff;
+  --hero-shadow: 0.45;
+  --hero-shadow-lg: 0.55;
 }
 
 @theme inline {
@@ -97,6 +110,7 @@
   --font-display: var(--nf-bricolage), var(--nf-geist), "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
   --font-geist: var(--nf-geist), "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
   --font-geist-mono: var(--nf-geist-mono), ui-monospace, "Hiragino Sans", monospace;
+  --font-mincho: var(--nf-mincho), "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -123,7 +137,7 @@
   }
   ::selection {
     background: var(--chart-1);
-    color: #141414;
+    color: #0e0e0c;
   }
   :focus-visible {
     outline: 2px solid var(--chart-1);
@@ -249,30 +263,3 @@ html[data-jumping] [data-reveal] {
   opacity: 1 !important;
   transform: none !important;
 }
-
-/* Hero in the Sumi & Shu palette (Figma variables): warm ink text, shu disc and seal, kin dots.
-   The page background stays the site's, so the hero meets the next section without a seam. */
-.hero-sumi {
-  --chart-1: #e8452c;
-  --foreground: #1a1916;
-  --hero-2: #4f4a42;
-  --hero-3: #6b655b;
-  --card: #e9e3d7;
-  --border: #cfc7b8;
-  --kin: #8a6a35;
-  --hero-cta-hover: #2c2a26;
-  --hero-shadow: 0.08;
-  --hero-shadow-lg: 0.14;
-}
-.dark .hero-sumi {
-  --foreground: #f2ede3;
-  --hero-2: #ada79c;
-  --hero-3: #8c867b;
-  --card: #1a1916;
-  --border: #2c2a26;
-  --kin: #c9a36a;
-  --hero-cta-hover: #ffffff;
-  --hero-shadow: 0.45;
-  --hero-shadow-lg: 0.55;
-}
-

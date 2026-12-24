@@ -12,7 +12,7 @@ const MAX_MS = 8000; // a slow asset never holds the page
 let shown = false;
 
 /**
- * Welcome screen on every full page load. It covers the page while the fonts, the project carousel code, every image
+ * Welcome screen on every full page load. It covers the page while the fonts, every image
  * (lazy ones included) and the case-study routes are fetched, so the rest of the visit does not wait on them.
  * Server-rendered visible, so the page never flashes underneath; hidden by a noscript rule if scripts are off.
  */
@@ -32,9 +32,7 @@ export function Welcome({ text, loadingLabel }: Props) {
 
     (async () => {
       const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-      const base: Promise<unknown>[] = [document.fonts?.ready, import("./ui/project-orbit-carousel")];
-      // the carousel mounts its images once idle: give it a moment so they are part of what is waited for
-      for (let i = 0; i < 25 && !document.querySelector(".dsh-root"); i++) await wait(100);
+      const base: Promise<unknown>[] = [document.fonts?.ready];
       const images = [...document.images].map(imageLoaded);
       const routes = [...new Set([...document.querySelectorAll<HTMLAnchorElement>('a[href*="/projects/"]')].map((a) => a.getAttribute("href") ?? ""))]
         .filter(Boolean)

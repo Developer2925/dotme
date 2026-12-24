@@ -1,7 +1,7 @@
 import en from "@/i18n/dictionaries/en";
 import ja from "@/i18n/dictionaries/ja";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { HERO_EXTRAS, type SiteContent } from "@/lib/content/schema";
+import { HERO_EXTRAS, ABOUT_LOOP, type SiteContent } from "@/lib/content/schema";
 import { education } from "./education";
 import { experience } from "./experience";
 import { HERO_TOOLS } from "./hero-tools";
@@ -29,6 +29,7 @@ export const seed: SiteContent = {
     languages: L((d) => d.about.languages),
     degree: L((d) => d.about.degree),
     focus: L((d) => d.about.focus),
+    loop: ABOUT_LOOP(),
     custom: [],
   },
   projects: {

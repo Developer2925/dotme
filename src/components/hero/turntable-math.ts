@@ -18,3 +18,14 @@ export const degreesFor = (angle: number) => mod(Math.round(angle / STEP), FRAME
 export const snap = (angle: number) => Math.round(angle / STEP) * STEP;
 
 export const dragAngle = (start: number, dx: number) => start + (dx / PX_PER_STEP) * STEP;
+
+/**
+ * Mid-turn, the two frames either side of the angle: `under` stays fully opaque, `over` sits on top at `mix`.
+ * Smoothstep keeps the picture crisp near a frame and spends the blend in the middle of a step.
+ */
+export const blendFor = (angle: number) => {
+  const pos = -angle / STEP;
+  const base = Math.floor(pos);
+  const f = pos - base;
+  return { under: mod(base, FRAMES.length), over: mod(base + 1, FRAMES.length), mix: f * f * (3 - 2 * f) };
+};

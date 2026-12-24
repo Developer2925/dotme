@@ -9,21 +9,7 @@ type Status = "idle" | "sending" | "sent" | "error";
 type Field = "name" | "email" | "message";
 
 const field =
-  "peer w-full rounded-xl border bg-background px-4 py-3 text-base outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-transparent placeholder:transition-[color] placeholder:duration-200 focus:placeholder:text-muted-foreground/60 focus:placeholder:delay-75 motion-reduce:placeholder:transition-none focus-visible:border-coral focus-visible:ring-2 focus-visible:ring-coral aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive";
-
-// Label rests inside the empty field like a placeholder; on focus or once filled it moves onto the top border.
-// Only transform animates. The two-tone background notches the border: card above the line, field below.
-// class names are written out in full so Tailwind's scanner sees them
-const floating = [
-  "pointer-events-none absolute left-3 top-3 origin-left rounded px-1 leading-6 text-muted-foreground",
-  // Tailwind v4 translate/scale utilities set the standalone `translate` and `scale` properties, not `transform`
-  "transition-[translate,scale,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
-  "peer-focus:-translate-y-6 peer-focus:scale-[0.8] peer-focus:text-coral",
-  "peer-focus:bg-[linear-gradient(to_bottom,var(--color-card)_50%,var(--color-background)_50%)]",
-  "peer-[:not(:placeholder-shown)]:-translate-y-6 peer-[:not(:placeholder-shown)]:scale-[0.8]",
-  "peer-[:not(:placeholder-shown)]:bg-[linear-gradient(to_bottom,var(--color-card)_50%,var(--color-background)_50%)]",
-  "peer-aria-[invalid=true]:text-destructive",
-].join(" ");
+  "w-full rounded-[10px] border bg-card px-4 py-3.5 text-base text-foreground outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[var(--hero-3)] focus-visible:border-chart-1 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-chart-1 aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive";
 
 type FloatProps = {
   label: string;
@@ -41,14 +27,13 @@ function FloatField({ label, error, multiline, className = "", ...rest }: FloatP
     "aria-describedby": error ? errId : undefined,
     className: `${field} ${className}`,
     ...rest,
-    placeholder: rest.placeholder || " ", // :placeholder-shown needs a placeholder to exist
   };
   return (
-    <div className="relative">
-      {multiline ? <textarea {...(props as React.TextareaHTMLAttributes<HTMLTextAreaElement>)} /> : <input {...(props as React.InputHTMLAttributes<HTMLInputElement>)} />}
-      <label htmlFor={id} className={floating}>
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-sm font-medium text-foreground">
         {label}
       </label>
+      {multiline ? <textarea {...(props as React.TextareaHTMLAttributes<HTMLTextAreaElement>)} /> : <input {...(props as React.InputHTMLAttributes<HTMLInputElement>)} />}
       {error && <Err id={errId}>{error}</Err>}
     </div>
   );
@@ -101,13 +86,13 @@ export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: L
 
   if (status === "sent") {
     return (
-      <div role="status" className="rounded-3xl border bg-card p-8 md:p-10">
-        <h3 className="font-serif text-3xl tracking-tight">{t.sentTitle}</h3>
+      <div role="status" className="rounded-[20px] border bg-background p-6 md:p-8">
+        <h3 className="font-display text-3xl font-semibold tracking-[-0.02em]">{t.sentTitle}</h3>
         <p className="mt-3 text-muted-foreground">{t.sentBody}</p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="mt-8 rounded-full border px-5 py-2.5 text-sm transition-[transform,border-color] duration-150 active:scale-[0.97] hover-fine:border-foreground"
+          className="mt-8 rounded-[10px] border px-5 py-2.5 text-sm font-medium transition-[transform,border-color] duration-150 active:scale-[0.97] hover-fine:border-foreground"
         >
           {t.again}
         </button>
@@ -116,7 +101,7 @@ export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: L
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="rounded-3xl border bg-card p-6 md:p-8">
+    <form onSubmit={onSubmit} noValidate className="relative rounded-[20px] border bg-background p-6 md:p-8">
       {/* honeypot: invisible to people, tempting to bots. Odd name so browser autofill leaves it alone */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
@@ -125,7 +110,7 @@ export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: L
         </label>
       </div>
 
-      <div className="space-y-6 pt-2">
+      <div className="space-y-5">
         <FloatField
           label={t.name}
           name="name"
@@ -159,20 +144,20 @@ export function ContactForm({ t, locale }: { t: Dictionary["contact"]; locale: L
         />
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-4">
+      <div className="mt-5">
         <button
           type="submit"
           disabled={status === "sending"}
           data-cursor="Send"
-          className="rounded-full bg-foreground px-6 py-3 text-sm text-background transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:opacity-60"
+          className="w-full rounded-[10px] bg-foreground px-6 py-3.5 text-base font-medium text-background transition-[transform,opacity] duration-150 active:scale-[0.98] disabled:opacity-60"
         >
           {status === "sending" ? t.sending : t.send}
         </button>
-        <p role="alert" aria-live="assertive" className="text-sm text-destructive">
+        <p role="alert" aria-live="assertive" className="mt-3 text-sm text-destructive empty:hidden">
           {problem}
         </p>
       </div>
-      <p className="mt-5 font-mono text-[11px] text-muted-foreground">{t.privacy}</p>
+      <p className="mt-5 text-[13px] text-[var(--hero-3)]">{t.privacy}</p>
     </form>
   );
 }

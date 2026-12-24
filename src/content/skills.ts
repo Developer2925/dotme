@@ -46,10 +46,8 @@ export const SKILL_GROUPS: SkillGroupDef[] = [
       ["Node.js", "node", 80],
       ["Express", "express", 80],
       ["Fastify", "fastify", 60],
-      ["Socket.io", "socketio", 55],
       ["MySQL", "mysql", 75],
       ["MongoDB", "mongodb", 70],
-      ["Redis", "redis", 50],
       ["Zod", "zod", 70],
     ],
   },
@@ -57,7 +55,6 @@ export const SKILL_GROUPS: SkillGroupDef[] = [
     title: { en: "Cloud & tools", ja: "クラウド・ツール" },
     skills: [
       ["Google Cloud / Cloud Run", "google-cloud", 60, ["Cloud Run", "Google Cloud"]],
-      ["Docker", "docker", 55],
       ["Git & GitHub", "github", 80],
       ["Postman", "postman", 70],
       ["Axios", "axios", 75],

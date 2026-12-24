@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useIdleReady } from "@/hooks/use-idle-ready";
+import { RIPPLE_BLOCK, rings } from "@/components/click-ripple";
 import { drawScene, sceneLayout, simWidth, type SceneColors } from "./water-scene";
 
 /**
@@ -16,7 +17,7 @@ const REFRACT = 0.25; // how far the slope bends the scene
 const CALM_MS = 7000; // loop keeps running this long after the last drop
 const PRESS = { radius: 0.018, strength: 1.0 };
 const DRAG = { radius: 0.014, strength: 0.25, everyMs: 24 };
-const BLOCK = "a,button,input,textarea,select,label,[data-no-water]";
+const BLOCK = RIPPLE_BLOCK;
 
 const VS = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv = p*0.5+0.5; gl_Position = vec4(p,0.,1.); }`;
@@ -41,7 +42,7 @@ void main(){
   o = c;
 }`;
 const RENDER = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform sampler2D water, img; uniform vec2 d; uniform float refr, specAmt; uniform vec3 specCol;
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D water, img; uniform vec2 d; uniform float refr, specAmt, overlay, shade; uniform vec3 specCol;
 void main(){
   float hx = texture(water, uv+vec2(d.x,0.)).r - texture(water, uv-vec2(d.x,0.)).r;
   float hy = texture(water, uv+vec2(0.,d.y)).r - texture(water, uv-vec2(0.,d.y)).r;
@@ -49,7 +50,17 @@ void main(){
   vec3 col = texture(img, uv + vec2(hx, hy) * refr).rgb;
   vec3 n = normalize(vec3(-hx * 10., -hy * 10., 1.));
   vec3 l = normalize(vec3(-0.35, 0.55, 1.));
-  col += pow(max(dot(reflect(-l, n), vec3(0., 0., 1.)), 0.), 80.) * specAmt * specCol;
+  float sp = pow(max(dot(reflect(-l, n), vec3(0., 0., 1.)), 0.), 80.) * specAmt;
+  if (overlay > 0.5) {
+    // flat page: nothing to refract, so the wave itself carries the ring: light crest, dark trough, brighter glint
+    float a = abs(clamp(h, -0.4, 0.4)) * shade;
+    vec3 c = h > 0. ? specCol : vec3(0.);
+    sp *= 1.8;
+    float t = min(a + sp, 0.85);
+    o = vec4((c * a + specCol * sp) / max(t, 1e-4), t);
+    return;
+  }
+  col += sp * specCol;
   col *= 1. + clamp(h, -0.4, 0.4) * 0.12;
   o = vec4(col, 1.);
 }`;
@@ -67,26 +78,41 @@ function readColors(host: HTMLElement): { colors: SceneColors; dark: boolean; sp
   };
 }
 
-export function HeroWater() {
+/** `page`: the same water over every page's flat ink, as a fixed overlay; the hero keeps its own. */
+export function HeroWater({ page = false }: { page?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const idle = useIdleReady();
 
   useEffect(() => {
     if (!idle) return;
     const canvas = ref.current;
-    const host = canvas?.parentElement;
+    const host = page ? document.body : canvas?.parentElement;
     if (!canvas || !host) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cleanups: (() => void)[] = [];
+    const block = page ? `${BLOCK},.hero-sumi` : BLOCK;
+    const target: HTMLElement | Window = page ? window : host;
     const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement | Window, type: K, fn: (e: HTMLElementEventMap[K]) => void) => {
       el.addEventListener(type, fn as EventListener);
       cleanups.push(() => el.removeEventListener(type, fn as EventListener));
     };
 
     const scene = document.createElement("canvas");
-    let W = 0, H = 0;
+    let W = 0, H = 0, bgLum = 0;
     const paintScene = () => {
       const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      if (page) {
+        W = Math.max(1, Math.round(innerWidth * dpr));
+        H = Math.max(1, Math.round(innerHeight * dpr));
+        scene.width = scene.height = 1;
+        const c = scene.getContext("2d", { willReadFrequently: true });
+        if (!c) return;
+        c.fillStyle = readColors(host).colors.background;
+        c.fillRect(0, 0, 1, 1);
+        const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
+        bgLum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        return;
+      }
       const hr = host.getBoundingClientRect();
       const anchor = host.querySelector<HTMLElement>("[data-water-anchor]")?.getBoundingClientRect() ?? { left: 0, top: 0, width: 0, height: 0 };
       W = Math.max(1, Math.round(hr.width * dpr));
@@ -100,27 +126,19 @@ export function HeroWater() {
 
     // fallback: the scene as a still image, plus simple rings on press unless motion is reduced
     const still = () => {
-      paintScene();
-      canvas.width = W;
-      canvas.height = H;
-      canvas.getContext("2d")?.drawImage(scene, 0, 0);
-      canvas.style.opacity = "1";
-      if (reduce) return;
-      on(host, "pointerdown", (e) => {
-        if (e.button !== 0 || (e.target as Element).closest(BLOCK)) return;
+      if (!page) {
+        paintScene();
+        canvas.width = W;
+        canvas.height = H;
+        canvas.getContext("2d")?.drawImage(scene, 0, 0);
+        canvas.style.opacity = "1";
+      }
+      if (reduce || cleanups.length) return; // listen once, however often the still is repainted
+      on(target, "pointerdown", (e) => {
+        if (e.button !== 0 || (e.target as Element).closest(block)) return;
         const r = host.getBoundingClientRect();
-        for (let i = 0; i < 3; i++) {
-          const ring = document.createElement("span");
-          ring.setAttribute("aria-hidden", "true");
-          Object.assign(ring.style, {
-            position: "absolute", left: `${e.clientX - r.left - 80}px`, top: `${e.clientY - r.top - 80}px`, width: "160px", height: "160px",
-            borderRadius: "50%", border: "1px solid var(--foreground)", pointerEvents: "none", zIndex: "0",
-          });
-          host.appendChild(ring);
-          ring.animate([{ transform: "scale(0.08)", opacity: 0.5 }, { transform: "scale(1)", opacity: 0 }], {
-            duration: 650, delay: i * 90, easing: "cubic-bezier(0.22,1,0.36,1)", fill: "both",
-          }).finished.then(() => ring.remove(), () => ring.remove());
-        }
+        if (page) rings(document.body, e.clientX, e.clientY);
+        else rings(host, e.clientX - r.left, e.clientY - r.top);
       });
     };
 
@@ -128,7 +146,7 @@ export function HeroWater() {
     if (!gl || !gl.getExtension("EXT_color_buffer_float")) {
       still();
       const redraw = new ResizeObserver(() => still());
-      redraw.observe(host);
+      if (!page) redraw.observe(host);
       return () => { redraw.disconnect(); cleanups.forEach((f) => f()); };
     }
 
@@ -250,6 +268,8 @@ export function HeroWater() {
         gl.uniform1f(u.refr, REFRACT);
         gl.uniform1f(u.specAmt, specAmt);
         gl.uniform3f(u.specCol, ...spec);
+        gl.uniform1f(u.overlay, page ? 1 : 0);
+        gl.uniform1f(u.shade, bgLum < 0.5 ? 0.38 : 0.3);
       });
       if (now < quietUntil && visible) raf = requestAnimationFrame(frame); // calm or hidden water costs nothing
     };
@@ -264,13 +284,13 @@ export function HeroWater() {
       return [(e.clientX - r.left) / r.width, 1 - (e.clientY - r.top) / r.height];
     };
     let down = false, last = 0;
-    on(host, "pointerdown", (e) => {
-      if (e.button !== 0 || (e.target as Element).closest(BLOCK)) return;
+    on(target, "pointerdown", (e) => {
+      if (e.button !== 0 || (e.target as Element).closest(block)) return;
       down = true;
       drop(...toUV(e), PRESS.radius, PRESS.strength);
     });
-    on(host, "pointermove", (e) => {
-      if (!down || performance.now() - last < DRAG.everyMs || (e.target as Element).closest(BLOCK)) return;
+    on(target, "pointermove", (e) => {
+      if (!down || performance.now() - last < DRAG.everyMs || (e.target as Element).closest(block)) return;
       last = performance.now();
       drop(...toUV(e), DRAG.radius, DRAG.strength);
     });
@@ -281,15 +301,17 @@ export function HeroWater() {
       visible = entry.isIntersecting;
       if (visible) wake();
     });
-    io.observe(host);
+    if (!page) io.observe(host); // the page layer is fixed to the viewport, always in view
     let rz = 0;
-    const ro = new ResizeObserver(() => { clearTimeout(rz); rz = window.setTimeout(resize, 150); });
-    ro.observe(host);
+    const onResize = () => { clearTimeout(rz); rz = window.setTimeout(resize, 150); };
+    const ro = new ResizeObserver(onResize);
+    if (page) on(window, "resize", onResize);
+    else ro.observe(host);
 
     // theme switch repaints the scene; the welcome screen leaving lets one drop fall into the disc
     let welcomed = false;
     const welcome = () => {
-      if (welcomed || document.documentElement.classList.contains("welcome-lock")) return;
+      if (page || welcomed || document.documentElement.classList.contains("welcome-lock")) return;
       welcomed = true;
       const anchor = host.querySelector<HTMLElement>("[data-water-anchor]")?.getBoundingClientRect();
       const hr = host.getBoundingClientRect();
@@ -322,13 +344,13 @@ export function HeroWater() {
       cleanups.forEach((f) => f());
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [idle]);
+  }, [idle, page]);
 
   return (
     <canvas
       ref={ref}
       aria-hidden
-      className="pointer-events-none absolute inset-0 size-full opacity-0 transition-opacity duration-500 ease-out motion-reduce:transition-none"
+      className={`pointer-events-none ${page ? "fixed z-[60]" : "absolute"} inset-0 size-full opacity-0 transition-opacity duration-500 ease-out motion-reduce:transition-none`}
     />
   );
 }

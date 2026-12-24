@@ -7,11 +7,11 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { SECTIONS } from "../section-ids";
+import { SECTIONS, type SectionId } from "../section-ids";
 import { initialNavState, nextNavState } from "./scroll-state";
 import { useActiveSection } from "./use-active-section";
 import { PhoneQr } from "./phone-qr";
-import logo from "@/assets/logo.webp";
+import logo from "@/assets/mark.png"; // same art as the favicon (Figma Logo/Avatar mark)
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const PILL_SPRING = { type: "spring", duration: 0.4, bounce: 0.15 } as const;
@@ -27,61 +27,80 @@ export function Navbar({ locale, t, toggles, devOrigin }: Props) {
   const onHome = usePathname() === `/${locale}`;
   const active = onHome ? scrolled : ""; // no section is "current" on case-study pages
   const hrefFor = (id: string) => (onHome ? `#${id}` : `/${locale}#${id}`);
+  const links = SECTIONS.filter((id) => id !== "home");
 
   useMotionValueEvent(scrollY, "change", (y) => setNav((prev) => nextNavState(prev, y)));
 
-  // the bar stays fixed in view; it only shrinks slightly once the page is scrolled
-  const transform = reduce ? "none" : `scale(${nav.compact ? 0.94 : 1})`;
+  // full-width bar: slides away while reading down, back on any scroll up (never while the menu is open)
+  const hide = nav.hidden && !open && !reduce;
 
   return (
     <motion.header
       // .site-nav becomes its own view-transition layer only while a transition runs (globals.css), so the blur can see the page
-      className="site-nav fixed inset-x-0 top-4 z-50 flex justify-end px-4 md:justify-center"
+      className={`site-nav fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-200 ${
+        nav.compact ? "border-border bg-background/85 backdrop-blur-md" : "border-transparent bg-background"
+      }`}
       initial={false}
-      animate={{ transform }}
+      animate={{ transform: hide ? "translateY(-100%)" : "translateY(0%)" }}
       transition={{ duration: 0.25, ease: EASE_OUT }}
     >
-      {/* desktop: one pill, logo first */}
-      <nav
-        aria-label={t.primary}
-        className="relative hidden items-center gap-1 rounded-full bg-card/70 p-1.5 shadow-[0_6px_24px_rgb(0_0_0/var(--shadow-opacity))] ring-2 ring-border backdrop-blur-sm md:flex"
-      >
-        <a href={hrefFor("home")} aria-label={t.home} className="mr-1 shrink-0 rounded-full transition-transform duration-150 ease-out active:scale-[0.97]">
-          <Image src={logo} alt="" width={36} height={36} className="size-9 rounded-full" priority />
+      <div className="flex h-[72px] items-center justify-between px-5 lg:h-[83px] lg:px-[5.5%]">
+        <a
+          href={hrefFor("home")}
+          aria-label={t.home}
+          className="flex shrink-0 items-center gap-3 rounded-full transition-transform duration-150 ease-out active:scale-[0.97]"
+        >
+          <Image src={logo} alt="" width={32} height={32} className="size-8" priority />
+          <span className="font-geist text-base font-medium text-foreground">{t.name}</span>
         </a>
-        <ul className="flex items-center">
-          {SECTIONS.map((id) => (
-            <li key={id} className="relative">
-              {active === id && (
-                <motion.span
-                  layoutId={reduce ? undefined : "nav-pill"}
-                  transition={PILL_SPRING}
-                  className="absolute inset-0 rounded-full bg-foreground"
-                />
-              )}
-              <a
-                href={hrefFor(id)}
-                aria-current={active === id ? "location" : undefined}
-                className={`relative z-10 block rounded-full px-3 py-2 text-sm transition-colors duration-200 lg:px-4 ${
-                  active === id ? "text-background" : "text-muted-foreground hover-fine:text-foreground"
-                }`}
-              >
-                {t[id]}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <span className="mx-1 h-5 w-px bg-border" aria-hidden />
-        <LocaleSwitch locale={locale} toggles={toggles} />
-        <ThemeToggle label={toggles.theme} />
-        <PhoneQr label={toggles.phone} hint={toggles.phoneHint} reduce={!!reduce} devOrigin={devOrigin} />
-      </nav>
 
-      {/* phones: the logo at the top right opens a menu with the sections, language and theme */}
-      <MobileMenu open={open} setOpen={setOpen} active={active} t={t} reduce={!!reduce} hrefFor={hrefFor}>
-        <LocaleSwitch locale={locale} toggles={toggles} />
-        <ThemeToggle label={toggles.theme} />
-      </MobileMenu>
+        {/* desktop */}
+        <nav aria-label={t.primary} className="hidden xl:block">
+          <ul className="flex items-center gap-8">
+            {links.map((id) => (
+              <li key={id}>
+                <a
+                  href={hrefFor(id)}
+                  aria-current={active === id ? "location" : undefined}
+                  className={`relative block py-2 text-sm transition-colors duration-200 ${
+                    active === id ? "text-foreground" : "text-muted-foreground hover-fine:text-foreground"
+                  }`}
+                >
+                  {t[id]}
+                  {active === id && (
+                    <motion.span
+                      layoutId={reduce ? undefined : "nav-dot"}
+                      transition={PILL_SPRING}
+                      aria-hidden
+                      className="absolute -bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-chart-1"
+                    />
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="hidden items-center gap-4 xl:flex">
+          <div className="flex items-center gap-1">
+            <ThemeToggle label={toggles.theme} />
+            <PhoneQr label={toggles.phone} hint={toggles.phoneHint} reduce={!!reduce} devOrigin={devOrigin} />
+          </div>
+          <LocaleSwitch locale={locale} toggles={toggles} />
+          <a
+            href={hrefFor("contact")}
+            className="whitespace-nowrap rounded-[10px] border px-[18px] py-2.5 text-base font-medium text-foreground transition-[transform,background-color] duration-150 ease-out hover-fine:bg-accent active:scale-[0.97]"
+          >
+            {t.cta}
+          </a>
+        </div>
+
+        {/* phones and tablets: a menu with the sections, language and theme */}
+        <MobileMenu open={open} setOpen={setOpen} active={active} t={t} reduce={!!reduce} hrefFor={hrefFor} links={links}>
+          <LocaleSwitch locale={locale} toggles={toggles} />
+          <ThemeToggle label={toggles.theme} />
+        </MobileMenu>
+      </div>
     </motion.header>
   );
 }
@@ -96,7 +115,8 @@ function LocaleSwitch({ locale, toggles }: { locale: Locale; toggles: Dictionary
   useEffect(() => setShown(locale), [locale]);
   const other: Locale = locale === "en" ? "ja" : "en";
   const href = pathname.replace(/^\/(en|ja)(?=\/|$)/, `/${other}`);
-  const label = (on: boolean) => `relative z-10 px-3 text-center transition-colors duration-200 ${on ? "text-background" : "text-foreground/70"}`;
+  const label = (on: boolean) =>
+    `relative z-10 px-2.5 py-1 text-center text-xs font-medium transition-colors duration-200 ${on ? "text-foreground" : "text-muted-foreground"}`;
   return (
     <button
       type="button"
@@ -107,15 +127,15 @@ function LocaleSwitch({ locale, toggles }: { locale: Locale; toggles: Dictionary
         setShown(other);
         router.push(href);
       }}
-      className="relative grid h-9 shrink-0 grid-cols-2 items-center rounded-full bg-foreground/10 p-0.5 text-xs font-medium transition-transform duration-150 ease-out active:scale-[0.97]"
+      className="relative grid shrink-0 grid-cols-2 items-center rounded-lg border p-1 transition-transform duration-150 ease-out active:scale-[0.97]"
     >
       <span
         aria-hidden
-        className="absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.3)] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
+        className="absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-md bg-accent transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]"
         style={{ transform: shown === "ja" ? "translateX(100%)" : "none" }}
       />
-      <span className={label(shown === "en")}>EN</span>
-      <span className={label(shown === "ja")}>JP</span>
+      <span className={`${label(shown === "en")} font-geist-mono`}>EN</span>
+      <span className={label(shown === "ja")}>日本語</span>
     </button>
   );
 }
@@ -156,11 +176,12 @@ type MenuProps = {
   active: string;
   t: Dictionary["nav"];
   reduce: boolean;
+  links: readonly SectionId[];
   /** Controls shown under the section links (language and theme). */
   children: React.ReactNode;
 };
 
-function MobileMenu({ open, setOpen, active, t, reduce, hrefFor, children }: MenuProps) {
+function MobileMenu({ open, setOpen, active, t, reduce, hrefFor, links, children }: MenuProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -186,7 +207,7 @@ function MobileMenu({ open, setOpen, active, t, reduce, hrefFor, children }: Men
   }, [open, setOpen]);
 
   return (
-    <nav aria-label={t.primary} className="relative md:hidden">
+    <nav aria-label={t.primary} className="relative xl:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -194,9 +215,16 @@ function MobileMenu({ open, setOpen, active, t, reduce, hrefFor, children }: Men
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => setOpen(!open)}
-        className="block rounded-full bg-card/70 p-1 shadow-[0_6px_24px_rgb(0_0_0/var(--shadow-opacity))] ring-2 ring-border backdrop-blur-sm transition-[transform,box-shadow] duration-150 ease-out active:scale-[0.97] aria-expanded:ring-coral"
+        className="relative block size-11 rounded-full border transition-[transform,border-color] duration-150 ease-out active:scale-[0.97] aria-expanded:border-chart-1"
       >
-        <Image src={logo} alt="" width={40} height={40} className="size-10 rounded-full" priority />
+        <span
+          aria-hidden
+          className={`absolute left-[13px] top-[16px] h-[1.5px] w-4 bg-foreground transition-transform duration-200 ${open ? "translate-y-1 rotate-45" : ""}`}
+        />
+        <span
+          aria-hidden
+          className={`absolute left-[13px] top-[24px] h-[1.5px] w-4 bg-foreground transition-transform duration-200 ${open ? "-translate-y-1 -rotate-45" : ""}`}
+        />
       </button>
       <AnimatePresence>
         {open && (
@@ -208,17 +236,17 @@ function MobileMenu({ open, setOpen, active, t, reduce, hrefFor, children }: Men
             animate={{ opacity: 1, transform: "translateY(0px) scale(1)" }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, transform: "translateY(-4px) scale(0.98)", transition: { duration: 0.12 } }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
-            className="absolute right-0 top-[calc(100%+0.5rem)] w-56 rounded-2xl border bg-popover p-2 shadow-xl"
+            className="absolute right-0 top-[calc(100%+0.5rem)] w-60 rounded-2xl border bg-popover p-2 shadow-[0_16px_40px_rgb(0_0_0/var(--shadow-opacity))]"
           >
             <ul>
-              {SECTIONS.map((id) => (
+              {links.map((id) => (
                 <li key={id}>
                   <a
                     href={hrefFor(id)}
                     onClick={() => setOpen(false)}
                     aria-current={active === id ? "location" : undefined}
                     className={`block rounded-xl px-4 py-3 text-base ${
-                      active === id ? "bg-foreground text-background" : "text-foreground"
+                      active === id ? "bg-accent text-foreground" : "text-muted-foreground"
                     }`}
                   >
                     {t[id]}

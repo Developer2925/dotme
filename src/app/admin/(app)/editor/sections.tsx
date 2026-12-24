@@ -91,6 +91,20 @@ export function AboutEditor({ c, edit }: P) {
       {ABOUT.map(([k, label, max]) => (
         <LText key={k} label={label} value={c.about[k]} onChange={(v) => edit((d) => void (d.about[k] = v))} max={max} multiline={max >= 200} />
       ))}
+      <ItemList
+        title="How I work (steps under About; the last one gets the red dot)"
+        items={c.about.loop}
+        max={4}
+        onChange={(v) => edit((d) => void (d.about.loop = v))}
+        create={() => ({ id: newId("loop"), title: E(), text: E() })}
+        name={(st) => st.title.en}
+        render={(st, set) => (
+          <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
+            <LText label="Step" value={st.title} onChange={(title) => set({ ...st, title })} max={24} />
+            <LText label="What happens" value={st.text} onChange={(text) => set({ ...st, text })} max={80} />
+          </div>
+        )}
+      />
       <CustomFields value={c.about.custom} onChange={(v) => edit((d) => void (d.about.custom = v))} />
     </div>
   );

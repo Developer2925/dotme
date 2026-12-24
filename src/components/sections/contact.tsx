@@ -2,89 +2,72 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { Details } from "@/components/details";
 import type { ResolvedField } from "@/lib/content/resolve";
-import { SectionHeading } from "../section-heading";
-import { ContactForm } from "./contact-form";
-import { IconGlyph } from "@/components/icon-glyph";
 import type { Glyph } from "@/lib/content/icons";
+import { ContactForm } from "./contact-form";
 
 export type SocialItem = { id: string; label: string; handle: string; href: string; icon: Glyph | null };
 
-type Props = { t: Dictionary["contact"]; title: string; locale: Locale; email: string; socials: SocialItem[]; details?: ResolvedField[] };
+type Props = { t: Dictionary["contact"]; locale: Locale; email: string; socials: SocialItem[]; details?: ResolvedField[] };
+
+const link = "transition-colors duration-200 hover-fine:text-chart-1";
 
 /**
- * Last section. No fade-in reveals here: visitors usually arrive by jumping straight to it, and content that starts
- * invisible and fades in on arrival reads as a flicker.
+ * Last section, with the site footer. No fade-in reveals here: visitors usually arrive by jumping straight to it,
+ * and content that starts invisible and fades in on arrival reads as a flicker.
  */
-export function Contact({ t, title, locale, email, socials, details }: Props) {
+export function Contact({ t, locale, email, socials, details }: Props) {
   return (
-    <div className="mx-auto flex min-h-svh max-w-7xl flex-col px-6 py-28 md:px-12 md:py-36">
-      <SectionHeading index="06" title={title} kicker={t.kicker} />
-      <div className="mt-14 grid gap-14 md:grid-cols-[1fr_1.25fr]">
-        <div>
-          <p className="font-serif text-3xl leading-snug tracking-tight md:text-4xl">{t.lead}</p>
-          <h3 className="mt-12 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{t.elsewhere}</h3>
-          <ContactLinks emailLabel={t.emailLabel} email={email} socials={socials} />
-          <Details fields={details} className="mt-8" />
+    <div className="flex min-h-svh flex-col px-5 pb-16 pt-24 md:px-10 lg:px-[5.5%] lg:pt-40">
+      <div className="mb-24 grid gap-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-24">
+        <div className="flex min-w-0 flex-col gap-8">
+          <div className="flex items-center gap-4 md:gap-6">
+            <h2 className="font-display text-[64px] font-semibold leading-[0.95] tracking-[-0.04em] text-foreground md:text-[96px] xl:text-[120px] [font-variation-settings:'opsz'_14]">
+              {t.kicker}
+            </h2>
+            {/* the hanko seal: the brand mark, decorative */}
+            <span
+              aria-hidden
+              className="grid size-14 shrink-0 place-items-center rounded-[10px] bg-chart-1 font-mincho text-base font-semibold text-[#0e0e0c] md:size-[72px] md:rounded-[12px] md:text-xl"
+            >
+              どうぞ
+            </span>
+          </div>
+          <p className="max-w-[520px] text-lg leading-[1.5] text-muted-foreground md:text-xl">{t.lead}</p>
+          <a
+            href={`mailto:${email}`}
+            data-cursor="Write"
+            className={`w-fit text-xl font-medium tracking-[-0.01em] text-foreground [overflow-wrap:anywhere] md:text-[28px] ${link}`}
+          >
+            {email}
+          </a>
+          {socials.length > 0 && (
+            <div>
+              <h3 className="sr-only">{t.elsewhere}</h3>
+              <ul className="flex flex-wrap gap-x-8 gap-y-4">
+                {socials.map((s) => (
+                  <li key={s.id}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" data-cursor="Open" className="group flex flex-col gap-1">
+                      <span className="text-[13px] text-[var(--hero-3)]">{s.label}</span>
+                      <span className="text-[15px] font-medium text-foreground transition-colors duration-200 group-hover:text-chart-1">
+                        {s.handle}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <Details fields={details} />
         </div>
         <ContactForm t={t} locale={locale} />
       </div>
-      <SiteFooter t={t} email={email} socials={socials} />
-    </div>
-  );
-}
 
-const rowLink = "flex items-center gap-4 py-4 transition-colors duration-150 hover-fine:text-coral";
-const footerLink = "transition-colors duration-150 hover-fine:text-foreground";
-
-function ContactLinks({ emailLabel, email, socials }: { emailLabel: string; email: string; socials: SocialItem[] }) {
-  return (
-    <ul className="mt-4 divide-y border-y">
-      <li>
-        <a href={`mailto:${email}`} data-cursor="Write" className={rowLink}>
-          <svg viewBox="0 0 24 24" className="size-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-            <rect x="3" y="5" width="18" height="14" rx="2" />
-            <path d="m3.5 7 8.5 6 8.5-6" />
-          </svg>
-          <span className="text-base">{emailLabel}</span>
-          <span className="ml-auto font-mono text-xs text-muted-foreground">{email}</span>
-        </a>
-      </li>
-      {socials.map((s) => (
-        <li key={s.id}>
-          <a href={s.href} target="_blank" rel="noopener noreferrer" data-cursor="Open" className={rowLink}>
-            {s.icon ? <IconGlyph icon={s.icon} className="size-5" /> : <span aria-hidden className="size-5 shrink-0" />}
-            <span className="text-base">{s.label}</span>
-            <span className="ml-auto font-mono text-xs text-muted-foreground">{s.handle}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function SiteFooter({ t, email, socials }: { t: Dictionary["contact"]; email: string; socials: SocialItem[] }) {
-  return (
-    <footer className="mt-auto pt-24">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t pt-6 font-mono text-[11px] text-muted-foreground">
-        <p>{t.footer}</p>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2">
-          <li>
-            <a href={`mailto:${email}`} className={footerLink}>
-              {email}
-            </a>
-          </li>
-          {socials.map((s) => (
-            <li key={s.id}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" className={footerLink}>
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <a href="#home" className={footerLink}>
+      <footer className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t pt-6 text-[13px]">
+        <p className="text-[var(--hero-3)]">{t.footer}</p>
+        <a href="#home" className={`text-muted-foreground ${link}`}>
           {t.footerTop} ↑
         </a>
-      </div>
-    </footer>
+      </footer>
+    </div>
   );
 }

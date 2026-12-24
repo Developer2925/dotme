@@ -173,3 +173,22 @@ describe("hero.eyebrow (retired)", () => {
     expect(JSON.parse(JSON.stringify(r.success && r.data.hero)).eyebrow).toBeUndefined();
   });
 });
+
+describe("about.loop (how I work)", () => {
+  it("content saved before it existed still parses, with the four default steps", () => {
+    const { loop, ...about } = seed.about;
+    void loop;
+    const r = publishableContent.safeParse({ ...seed, about });
+    expect(r.success).toBe(true);
+    if (!r.success) return;
+    expect(r.data.about.loop.map((s) => s.title.en)).toEqual(["Brief", "Build", "Review", "Ship"]);
+  });
+  it("caps the steps at four and refuses ids shared with other items", () => {
+    const c = clone();
+    c.about.loop = [...c.about.loop, { ...c.about.loop[0], id: "loop-extra" }];
+    expect(draftContent.safeParse(c).success).toBe(false);
+    const d = clone();
+    d.about.loop[1].id = d.about.loop[0].id;
+    expect(publishableContent.safeParse(d).success).toBe(false);
+  });
+});

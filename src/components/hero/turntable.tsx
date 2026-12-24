@@ -4,18 +4,18 @@ import Image from "next/image";
 import { useReducedMotion, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useIdleReady } from "@/hooks/use-idle-ready";
-import { FRAMES, STEP, degreesFor, dragAngle, frameFor, snap } from "./turntable-math";
+import { FRAMES, STEP, blendFor, degreesFor, dragAngle, frameFor, snap } from "./turntable-math";
 
 const SPRING = { stiffness: 170, damping: 26 };
-const FADE = { duration: 90, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
 const pad = (d: number) => String(d).padStart(3, "0");
 
 type Props = { alt: string; t: { turnDrag: string; turnSwipe: string; turnLabel: string } };
 
 /**
  * Drag (or ←/→) turns the 3D avatar through 8 registered frames. No-flicker contract (Figma motion spec):
- * all frames stacked in one box, only opacity changes, the incoming frame fades in on top of a fully opaque
- * outgoing one, and pointer moves never touch React state (refs + rAF). The control appears once every frame
+ * all frames stacked in one box, only opacity changes, and pointer moves never touch React state (refs + rAF).
+ * Between frames the two neighbours crossfade with the drag (the next one on top of a fully opaque current
+ * one), so 8 frames turn smoothly instead of stepping; release springs to the nearest frame. The control appears once every frame
  * has decoded; until then only frame 000 shows.
  */
 export function Turntable({ alt, t }: Props) {
@@ -28,9 +28,7 @@ export function Turntable({ alt, t }: Props) {
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
   const angle = useSpring(0, SPRING);
   const target = useRef(0);
-  const shown = useRef(0);
-  const top = useRef(1);
-  const fading = useRef<Animation | null>(null);
+  const painted = useRef("0:1:0");
   const drag = useRef<{ id: number; x: number; start: number } | null>(null);
   const frame = useRef(0);
   const reduceRef = useRef(reduce);
@@ -48,34 +46,20 @@ export function Turntable({ alt, t }: Props) {
   }, [idle]);
 
   useEffect(() => {
-    const show = (next: number) => {
-      const cur = shown.current;
-      if (next === cur) return;
+    const show = (v: number) => {
       const els = imgs.current;
-      fading.current?.finish(); // the frame still fading in snaps to full, so it can sit under the next one
+      const { under, over, mix } = reduceRef.current ? { under: frameFor(v), over: -1, mix: 0 } : blendFor(v);
+      const key = `${under}:${over}:${mix}`;
+      if (key === painted.current) return;
+      painted.current = key;
       els.forEach((el, i) => {
-        if (el && i !== cur && i !== next) el.style.opacity = "0";
+        if (!el) return;
+        el.style.zIndex = i === over ? "2" : i === under ? "1" : "0";
+        el.style.opacity = i === under ? "1" : i === over ? String(mix) : "0";
       });
-      const inc = els[next];
-      const out = els[cur];
-      if (!inc) return;
-      shown.current = next;
-      inc.style.zIndex = String(++top.current);
-      inc.style.opacity = "1";
-      if (reduceRef.current) {
-        if (out) out.style.opacity = "0";
-        return;
-      }
-      const a = inc.animate([{ opacity: 0 }, { opacity: 1 }], FADE);
-      fading.current = a;
-      a.onfinish = () => {
-        if (fading.current !== a) return;
-        fading.current = null;
-        if (out && shown.current === next) out.style.opacity = "0";
-      };
     };
     return angle.on("change", (v) => {
-      show(frameFor(v));
+      show(v);
       const deg = degreesFor(v);
       for (const r of readouts.current) if (r) r.textContent = `${pad(deg)}°`;
       bars.current.forEach((b, i) => b?.toggleAttribute("data-on", i === deg / STEP));
