@@ -16,14 +16,16 @@ export async function settleAll(tasks: Promise<unknown>[], onProgress: (done: nu
   await Promise.race([all, new Promise<void>((r) => setTimeout(r, maxMs))]);
 }
 
-/** Resolves when the image has loaded (or failed). Lazy images are switched to eager so they load now, not on scroll. */
+/** Resolves when the image has loaded and decoded (or failed). Lazy images are switched to eager so they load now, not on scroll. */
 export function imageLoaded(img: HTMLImageElement): Promise<void> {
   if (img.loading === "lazy") img.loading = "eager";
-  if (img.complete) return Promise.resolve();
-  return new Promise((resolve) => {
+  // decoded, not just fetched: the first frame swap (avatar turntable) then never flickers; a failed decode still settles
+  const decode = () => (img.decode ? img.decode().catch(() => {}) : Promise.resolve());
+  if (img.complete) return decode();
+  return new Promise<void>((resolve) => {
     img.addEventListener("load", () => resolve(), { once: true });
     img.addEventListener("error", () => resolve(), { once: true });
-  });
+  }).then(decode);
 }
 
 /** Fraction shown on the bar: a head start for discovery, then the share of tasks done. Never goes backwards. */

@@ -77,7 +77,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           >
             {t.skip}
           </a>
-          <Welcome text={welcome} loadingLabel={t.loader.loading} />
+          <Welcome text={welcome} sub={t.loader.sub} loadingLabel={t.loader.loading} />
           <TransitionProvider>
             <Navbar locale={locale} t={t.nav} toggles={t.toggles} devOrigin={devLanOrigin()} />
             <main id="main">{children}</main>

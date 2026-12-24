@@ -105,7 +105,7 @@ describe("hero.welcome", () => {
     const { welcome, ...hero } = seed.hero;
     void welcome;
     const r = draftContent.safeParse({ ...seed, hero });
-    expect(r.success && r.data.hero.welcome.en).toBe("Welcome");
+    expect(r.success && r.data.hero.welcome.en).toBe("ようこそ");
   });
   it("EN is required and capped like other short fields", () => {
     expect(draftContent.safeParse({ ...seed, hero: { ...seed.hero, welcome: { en: "", ja: "" } } }).success).toBe(false);

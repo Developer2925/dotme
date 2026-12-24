@@ -50,7 +50,7 @@ export function Navbar({ locale, t, toggles, devOrigin }: Props) {
           aria-label={t.home}
           className="flex shrink-0 items-center gap-3 rounded-full transition-transform duration-150 ease-out active:scale-[0.97]"
         >
-          <Image src={logo} alt="" width={32} height={32} className="size-8" priority />
+          <Image src={logo} alt="" width={32} height={32} className="size-8" priority data-brand-mark />
           <span className="font-geist text-base font-medium text-foreground">{t.name}</span>
         </a>
 

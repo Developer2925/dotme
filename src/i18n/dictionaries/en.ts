@@ -45,7 +45,8 @@ const en = {
   /** Small label beside each section title, in the other language (Figma: kanji next to the English title) */
   sectionsAlt: { about: "私について", projects: "制作", skills: "技術", experience: "経歴", education: "学歴", contact: "どうぞ" },
   loader: {
-    welcome: "Welcome",
+    welcome: "ようこそ",
+    sub: "Welcome — setting up the studio",
     loading: "Loading",
   },
   hero: {
@@ -57,11 +58,11 @@ const en = {
     turnLabel: "Turn avatar",
     shibaAlt: "Shiba dog mascot sitting beside the avatar",
     scroll: "scroll",
-    ctaWork: "See my work",
+    ctaWork: "See the work",
     ctaContact: "Get in touch",
     avatarAlt: "Illustrated avatar of Om holding a laptop",
-    greeting: "Hi, I'm Om.",
-    role: "Bilingual (EN/JA) system engineer in Nagoya, building enterprise systems and AI tools with Claude.",
+    greeting: "I ship real systems with Claude in the loop",
+    role: "Bilingual (EN/JA) system engineer at 医療法人さくら会 in Nagoya. Inventory, analytics, staff portals and MCP tooling, designed and built end to end.",
   },
   about: {
     tagline: "A bilingual engineer in Nagoya, and how I work",

@@ -213,48 +213,62 @@ html[data-vt] .site-nav {
   }
 }
 
-/* Welcome screen (components/welcome.tsx): content rises in, then the whole screen lifts away like the stacked sections */
+/* Welcome screen (components/welcome.tsx, Figma 17:12): stamp, greeting, ticks; on exit the panel lifts, the seal flies */
 html.welcome-lock {
   overflow: hidden;
 }
-.welcome {
-  transition:
-    transform 650ms cubic-bezier(0.77, 0, 0.175, 1),
-    border-radius 650ms cubic-bezier(0.77, 0, 0.175, 1);
-}
 .welcome[data-leaving] {
-  transform: translateY(-100%);
-  border-radius: 0 0 2rem 2rem;
   pointer-events: none;
 }
-.welcome[data-leaving] .welcome-body {
-  opacity: 0;
-  transform: translateY(-12px);
-  transition:
-    opacity 300ms ease-out,
-    transform 300ms ease-out;
+.welcome-seal {
+  transform: rotate(-6deg);
+  animation: welcome-stamp 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes welcome-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.12) rotate(-14deg);
+  }
+}
+.welcome-kana {
+  animation: welcome-in 400ms ease-out both;
+}
+.welcome-ticks {
+  animation: welcome-in 200ms ease-out 320ms both;
+}
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes welcome-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
-    filter: blur(4px);
+    transform: translateY(20px);
   }
 }
 .welcome-rise {
-  animation: welcome-rise 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: welcome-rise 320ms cubic-bezier(0.23, 1, 0.32, 1) 200ms both;
+}
+.welcome[data-repeat] .welcome-seal {
+  animation: none;
+}
+.welcome[data-leaving] .welcome-fade {
+  opacity: 0;
+  transition: opacity 160ms ease-in;
 }
 @media (prefers-reduced-motion: reduce) {
-  .welcome,
-  .welcome[data-leaving] {
+  .welcome-seal,
+  .welcome-kana,
+  .welcome-ticks,
+  .welcome-rise {
+    animation: none;
+  }
+  .welcome {
     transition: opacity 200ms ease-out;
   }
   .welcome[data-leaving] {
-    transform: none;
     opacity: 0;
-  }
-  .welcome-rise {
-    animation: none;
   }
 }
 

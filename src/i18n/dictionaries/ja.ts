@@ -48,6 +48,7 @@ const ja: Dictionary = {
   sectionsAlt: { about: "About", projects: "Projects", skills: "Skills", experience: "Experience", education: "Education", contact: "Contact" },
   loader: {
     welcome: "ようこそ",
+    sub: "スタジオを準備しています",
     loading: "読み込み中",
   },
   hero: {
@@ -62,8 +63,8 @@ const ja: Dictionary = {
     ctaWork: "制作実績を見る",
     ctaContact: "お問い合わせ",
     avatarAlt: "ノートパソコンを持つ Om のイラスト",
-    greeting: "こんにちは、Om です。",
-    role: "名古屋で、Claude を活用した業務システムと AI ツールをつくるバイリンガル（英・日）システムエンジニア。",
+    greeting: "Claude と一緒に、実際に動くシステムを届けています",
+    role: "名古屋の医療法人さくら会で働くバイリンガル（英・日）システムエンジニア。在庫・分析・職員ポータル・MCP ツールを、設計から実装まで一貫して手がけています。",
   },
   about: {
     tagline: "名古屋で働くバイリンガルエンジニアと、その仕事の進め方",
