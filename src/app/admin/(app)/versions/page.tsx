@@ -1,5 +1,6 @@
 import { requireAdminPage } from "@/lib/admin/require-admin";
 import { getContentStore } from "@/lib/content/runtime";
+import { PageHeader, listBox } from "../page-header";
 import { CleanupButton } from "./cleanup-button";
 import { RollbackButton } from "./rollback-button";
 
@@ -11,32 +12,42 @@ export default async function Versions() {
   await requireAdminPage();
   const list = (await (await getContentStore())?.versions()) ?? [];
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Published versions</h1>
-      <p className="text-sm text-muted">The last 10 are kept. Rolling back publishes that version again; the live version stays in history.</p>
-      {list.length === 0 && <p className="text-muted">Nothing published yet. The site shows the built-in content.</p>}
-      {list.length === 1 && <p className="text-sm text-muted">Publish again to get a version to roll back to, or restore the built-in content below.</p>}
-      <ol className="space-y-2">
+    <div className="[&>:not(header)]:max-w-4xl">
+      <PageHeader title="Published versions" sub="The last 10 are kept. Rolling back publishes that version again; the live version stays in history.">
+        <CleanupButton />
+      </PageHeader>
+      {list.length === 0 && <p className="rounded-xl border border-dashed border-separator p-6 text-sm text-subtle">Nothing published yet. The site shows the built-in content.</p>}
+      {list.length === 1 && <p className="mb-4 text-sm text-subtle">Publish again to get a version to roll back to, or restore the built-in content below.</p>}
+      <ol className={list.length ? listBox : "hidden"}>
         {list.map((v, i) => (
-          <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-separator p-3 text-sm">
-            <time dateTime={v.publishedAt.toISOString()}>{jst(v.publishedAt)} JST</time>
-            <span className="text-muted">
-              {v.note || "—"} · {v.by}
+          <li key={v.id} className="flex flex-wrap items-center gap-4 px-4 py-3.5">
+            <span className={`w-8 font-mono text-[13px] ${i === 0 ? "text-foreground" : "text-muted"}`}>v{list.length - i}</span>
+            <span className="min-w-0 flex-1">
+              <span className={`block text-sm ${i === 0 ? "font-medium" : ""}`}>{v.note || "No note"}</span>
+              <time dateTime={v.publishedAt.toISOString()} className="mt-0.5 block font-mono text-[11px] text-muted">
+                {jst(v.publishedAt)} JST · {v.by}
+              </time>
             </span>
-            <span className="ml-auto">{i === 0 ? <span className="text-success">Live</span> : <RollbackButton id={v.id} />}</span>
+            {i === 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-surface px-2.5 py-1 text-xs font-medium">
+                <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+                Live
+              </span>
+            ) : (
+              <RollbackButton id={v.id} />
+            )}
           </li>
         ))}
-        {list.length > 0 && (
-          <li className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-separator p-3 text-sm">
-            <span>Built-in content</span>
-            <span className="text-muted">What the site showed before the first publish</span>
-            <span className="ml-auto">
-              <RollbackButton id="builtin" label="Restore" />
-            </span>
-          </li>
-        )}
       </ol>
-      <CleanupButton />
+      {list.length > 0 && (
+        <div className="mt-6 flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-separator px-4 py-3.5">
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-medium">Built-in content</span>
+            <span className="block text-sm text-subtle">What the site showed before the first publish</span>
+          </span>
+          <RollbackButton id="builtin" label="Restore" />
+        </div>
+      )}
     </div>
   );
 }

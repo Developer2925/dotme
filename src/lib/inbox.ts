@@ -17,6 +17,8 @@ export async function listMessages(db: Db, limit = 200) {
   return docs.map((d) => ({ id: d._id.toHexString(), name: d.name, email: d.email, message: d.message, locale: d.locale, createdAt: d.createdAt, read: d.read }));
 }
 
+export const countUnread = (db: Db) => messages(db).countDocuments({ read: { $ne: true } });
+
 export async function setRead(db: Db, id: string, read: boolean) {
   const _id = oid(id);
   if (_id) await messages(db).updateOne({ _id }, { $set: { read } });

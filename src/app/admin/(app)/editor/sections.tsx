@@ -80,6 +80,7 @@ export function ProjectsEditor({ c, edit }: P) {
           custom: [],
         })}
         name={(p) => p.title}
+        meta={(p) => `${p.slug} · ${p.year} · ${p.stack.length} tags · ${p.cover ? "cover set" : "no cover"}`}
         render={(p, set) => (
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -175,6 +176,7 @@ export function ExperienceEditor({ c, edit }: P) {
         onChange={(v) => edit((d) => void (d.experience.items = v))}
         create={() => ({ id: newId("role"), company: E(), title: E(), period: E(), place: E(), points: [], custom: [] })}
         name={(r) => r.company.en}
+        meta={(r) => [r.title.en, r.period.en].filter(Boolean).join(" · ")}
         render={(r, set) => (
           <div className="space-y-4">
             <LText label="Company" value={r.company} onChange={(company) => set({ ...r, company })} max={120} />
@@ -201,6 +203,7 @@ export function EducationEditor({ c, edit }: P) {
         onChange={(v) => edit((d) => void (d.education.items = v))}
         create={() => ({ id: newId("step"), school: E(), degree: E(), period: "", note: E(), custom: [] })}
         name={(s) => s.school.en}
+        meta={(s) => [s.degree.en, s.period].filter(Boolean).join(" · ")}
         render={(s, set) => (
           <div className="space-y-4">
             <LText label="School" value={s.school} onChange={(school) => set({ ...s, school })} max={160} />

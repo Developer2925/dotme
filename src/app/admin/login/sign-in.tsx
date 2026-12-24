@@ -20,7 +20,7 @@ export function SignIn() {
   const [shown, setShown] = useState(false);
   if (!shown)
     return (
-      <Button variant="secondary" fullWidth onPress={() => setShown(true)}>
+      <Button variant="primary" fullWidth onPress={() => setShown(true)}>
         Sign in
       </Button>
     );

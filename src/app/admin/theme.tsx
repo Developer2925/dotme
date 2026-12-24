@@ -1,8 +1,9 @@
 "use client";
 
-import { Button } from "@heroui/react";
 import { ThemeProvider, useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
+import { navItem } from "./(app)/nav";
+import { Icon } from "./icons";
 
 /** Same stored preference as the public site; HeroUI reads both the `dark` class and `data-theme`. */
 export function AdminTheme({ children }: { children: React.ReactNode }) {
@@ -21,8 +22,9 @@ export function ThemeSwitch() {
   const hydrated = useSyncExternalStore(noop, () => true, () => false);
   const dark = !hydrated || resolvedTheme !== "light";
   return (
-    <Button size="sm" variant="tertiary" fullWidth className="justify-start" onPress={() => setTheme(dark ? "light" : "dark")}>
+    <button type="button" className={`${navItem} w-full`} onClick={() => setTheme(dark ? "light" : "dark")}>
+      <Icon name={dark ? "sun" : "moon"} />
       {dark ? "Light theme" : "Dark theme"}
-    </Button>
+    </button>
   );
 }

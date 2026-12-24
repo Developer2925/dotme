@@ -15,8 +15,11 @@ export function scrollInstant(target: HTMLElement | number) {
   else target.scrollIntoView({ behavior: "instant", block: "start" });
 }
 
-/** prevent: CSS selector whose elements (and their children) keep native scrolling, e.g. dialogs and listboxes. */
-export function SmoothScroll({ prevent }: { prevent?: string } = {}) {
+/**
+ * prevent: CSS selector whose elements (and their children) keep native scrolling, e.g. dialogs and listboxes.
+ * nested: inner scroll boxes (text areas) scroll first; at their end the page takes over.
+ */
+export function SmoothScroll({ prevent, nested = false }: { prevent?: string; nested?: boolean } = {}) {
   const reduce = useReducedMotion();
 
   useEffect(() => {
@@ -27,7 +30,7 @@ export function SmoothScroll({ prevent }: { prevent?: string } = {}) {
       if (cancelled) return;
       // in-page #links are handled by TransitionProvider (jump + view transition), not glided through by Lenis
       instance = new LocomotiveScroll({
-        lenisOptions: { lerp: 0.1, prevent: prevent ? (node: HTMLElement) => !!node.closest?.(prevent) : undefined },
+        lenisOptions: { lerp: 0.1, allowNestedScroll: nested, prevent: prevent ? (node: HTMLElement) => !!node.closest?.(prevent) : undefined },
       }) as unknown as Instance;
       current = instance;
     });
@@ -36,7 +39,7 @@ export function SmoothScroll({ prevent }: { prevent?: string } = {}) {
       if (current === instance) current = null;
       instance?.destroy();
     };
-  }, [reduce, prevent]);
+  }, [reduce, prevent, nested]);
 
   return null;
 }

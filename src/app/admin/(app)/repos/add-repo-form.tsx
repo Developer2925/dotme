@@ -26,7 +26,7 @@ export function AddRepoForm({ suggestions }: { suggestions: OwnedRepo[] }) {
 
   return (
     <form action={action} onSubmit={() => setSubmitted(true)} className="flex flex-wrap items-end gap-3">
-      <ComboBox allowsCustomValue inputValue={query} onInputChange={setQuery} className="w-full max-w-md">
+      <ComboBox allowsCustomValue inputValue={query} onInputChange={setQuery} className="min-w-0 flex-1">
         <Label>Repository (Developer2925/…)</Label>
         <ComboBox.InputGroup>
           <Input placeholder={suggestions.length ? "Search your repositories" : "dotme"} maxLength={100} />

@@ -1,5 +1,6 @@
 import { requireAdminPage } from "@/lib/admin/require-admin";
 import { getProviderStore, isProvider, providerStatuses } from "@/lib/admin/providers";
+import { PageHeader } from "../page-header";
 import { SettingsView } from "./settings-view";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +12,8 @@ export default async function Settings() {
   if (isProvider(me.provider)) await store?.markConnected(me.provider).catch(() => {});
   const state = (await store?.state().catch(() => null)) ?? { connected: [], disabled: [] };
   return (
-    <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+    <div className="[&>:not(header)]:max-w-3xl">
+      <PageHeader title="Settings" />
       <SettingsView statuses={providerStatuses(state, me.provider)} />
     </div>
   );
