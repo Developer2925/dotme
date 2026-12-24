@@ -79,7 +79,7 @@ export function Editor({ initial, rev: initialRev, published: initialPublished }
   const Current = SECTIONS.find(([k]) => k === section)![2];
   return (
     <div>
-      <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-b border-separator bg-background/90 px-4 py-5 backdrop-blur md:-mx-12 md:px-12">
+      <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-b border-separator bg-background px-4 py-5 md:-mx-12 md:px-12">
         <div className="mr-auto">
           <h1 className="text-2xl font-medium">Content</h1>
           <p aria-live="polite" className="mt-1 flex items-center gap-2 text-sm text-subtle">
