@@ -42,7 +42,7 @@ void main(){
   o = c;
 }`;
 const RENDER = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform sampler2D water, img; uniform vec2 d; uniform float refr, specAmt, overlay, shade; uniform vec3 specCol;
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D water, img; uniform vec2 d; uniform float refr, specAmt, overlay; uniform vec3 specCol, bgCol;
 void main(){
   float hx = texture(water, uv+vec2(d.x,0.)).r - texture(water, uv-vec2(d.x,0.)).r;
   float hy = texture(water, uv+vec2(0.,d.y)).r - texture(water, uv-vec2(0.,d.y)).r;
@@ -52,12 +52,12 @@ void main(){
   vec3 l = normalize(vec3(-0.35, 0.55, 1.));
   float sp = pow(max(dot(reflect(-l, n), vec3(0., 0., 1.)), 0.), 80.) * specAmt;
   if (overlay > 0.5) {
-    // flat page: nothing to refract, so the wave itself carries the ring: light crest, dark trough, brighter glint
-    float a = abs(clamp(h, -0.4, 0.4)) * shade;
-    vec3 c = h > 0. ? specCol : vec3(0.);
-    sp *= 1.8;
-    float t = min(a + sp, 0.85);
-    o = vec4((c * a + specCol * sp) / max(t, 1e-4), t);
+    // flat page: compute what the hero shader would give on this ink, then express it as an overlay over the ink
+    vec3 t = bgCol * (1. + clamp(h, -0.4, 0.4) * 0.12) + sp * specCol;
+    vec3 w = vec3(0.2126, 0.7152, 0.0722);
+    float lb = dot(bgCol, w), lt = dot(t, w);
+    o = lt >= lb ? vec4(specCol, clamp((lt - lb) / max(dot(specCol, w) - lb, 1e-4), 0., 1.))
+                 : vec4(0., 0., 0., clamp((lb - lt) / max(lb, 1e-4), 0., 1.));
     return;
   }
   col += sp * specCol;
@@ -98,7 +98,8 @@ export function HeroWater({ page = false }: { page?: boolean }) {
     };
 
     const scene = document.createElement("canvas");
-    let W = 0, H = 0, bgLum = 0;
+    let W = 0, H = 0;
+    let bg: [number, number, number] = [0, 0, 0];
     const paintScene = () => {
       const dpr = Math.min(devicePixelRatio || 1, 1.5);
       if (page) {
@@ -110,7 +111,7 @@ export function HeroWater({ page = false }: { page?: boolean }) {
         c.fillStyle = readColors(host).colors.background;
         c.fillRect(0, 0, 1, 1);
         const [r, g, b] = c.getImageData(0, 0, 1, 1).data;
-        bgLum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        bg = [r / 255, g / 255, b / 255];
         return;
       }
       const hr = host.getBoundingClientRect();
@@ -269,7 +270,7 @@ export function HeroWater({ page = false }: { page?: boolean }) {
         gl.uniform1f(u.specAmt, specAmt);
         gl.uniform3f(u.specCol, ...spec);
         gl.uniform1f(u.overlay, page ? 1 : 0);
-        gl.uniform1f(u.shade, bgLum < 0.5 ? 0.38 : 0.3);
+        gl.uniform3f(u.bgCol, ...bg);
       });
       if (now < quietUntil && visible) raf = requestAnimationFrame(frame); // calm or hidden water costs nothing
     };
