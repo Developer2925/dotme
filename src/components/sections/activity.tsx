@@ -112,8 +112,9 @@ export function Activity({ data, locale, t }: Props) {
 
       {/* the tooltip lives outside the scroller: an overflow container would crop it at the first row and the first/last columns */}
       <div ref={wrapRef} className="relative mt-6">
-        <div ref={scrollRef} onScroll={syncThumb} className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-lenis-prevent-wheel>
-          <div className="w-max">
+        <div ref={scrollRef} onScroll={syncThumb} className="-m-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-lenis-prevent-wheel>
+          {/* p-1 inside, -m-1 outside: room for the today/hover ring so the scroller does not clip it, cells stay aligned */}
+          <div className="w-max p-1">
             <div
               role="img"
               aria-label={`${data.total} ${t.total}`}

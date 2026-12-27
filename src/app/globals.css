@@ -272,6 +272,87 @@ html.welcome-lock {
   }
 }
 
+/* contact: message sent (Figma storyboard 16:10). Fields fold up, then the same card becomes the thank-you */
+.contact-form[data-folding] [data-fold] {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition:
+    opacity 240ms ease-in,
+    transform 240ms ease-in;
+  transition-delay: calc(var(--i, 0) * 20ms);
+}
+.contact-stamp {
+  transform: rotate(var(--stamp-rot));
+  animation: contact-stamp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes contact-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.18) rotate(-12deg);
+  }
+}
+.contact-ink {
+  opacity: 0;
+  animation: contact-ink 500ms ease-out 220ms both; /* the "thud": starts as the stamp lands */
+}
+@keyframes contact-ink {
+  from {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+.contact-rise {
+  animation: contact-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) calc(160ms + var(--d, 0ms)) both;
+}
+@keyframes contact-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.contact-shiba {
+  transform-origin: 50% 100%;
+  animation:
+    contact-peek 320ms cubic-bezier(0.22, 1, 0.36, 1) 400ms both,
+    contact-nod 200ms ease-out 720ms both;
+}
+@keyframes contact-peek {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+  }
+}
+@keyframes contact-nod {
+  from {
+    rotate: -6deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-form[data-folding] [data-fold] {
+    transition: none;
+  }
+  .contact-stamp,
+  .contact-rise,
+  .contact-shiba {
+    animation: none;
+  }
+  .contact-ink {
+    animation: none;
+  }
+  .contact-sent {
+    animation: contact-fade 200ms ease-out both;
+  }
+}
+@keyframes contact-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 /* right after an instant section jump, content that would fade in is shown at once (components/transition/jump.ts) */
 html[data-jumping] [data-reveal] {
   opacity: 1 !important;
