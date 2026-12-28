@@ -1,6 +1,6 @@
 # DotMe — Portfolio
 
-![DotMe Portfolio — Om Dhakulkar](assets/screenshot.webp)
+![DotMe Portfolio — Om Dhakulkar](assets/portfolio-desktop.png)
 
 The source code for [omdhakulkar.vercel.app](https://omdhakulkar.vercel.app), the personal portfolio of **Om Dhakulkar**, a bilingual system engineer in Nagoya, Japan building DX/internal business systems and full-stack applications.
 
