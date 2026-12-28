@@ -1,11 +1,13 @@
 import Image from "next/image";
 import { Details } from "@/components/details";
+import { IconGlyph } from "@/components/icon-glyph";
+import type { Glyph } from "@/lib/content/icons";
 import type { ResolvedField } from "@/lib/content/resolve";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { Turntable } from "./turntable";
 import { HeroWater } from "./water";
 
-export type ChipData = { label: string };
+export type ChipData = { id: string; icon: Glyph };
 export type NowData = { text: string; href: string } | null;
 
 type Props = {
@@ -17,11 +19,15 @@ type Props = {
   details?: ResolvedField[];
 };
 
-// chip spots as % of the avatar box, from the Figma frames (desktop 5:41, mobile 21:98); mobile shows two
-const SPOTS = [
-  "left-[6%] top-[-4.5%] lg:left-[76%] lg:top-[-5%]",
-  "left-[66.75%] top-[7.5%] lg:left-[3.5%] lg:top-[-3.5%]",
-  "hidden lg:flex lg:left-[-7.4%] lg:top-[46.5%]",
+// logo centres as % of the avatar box: [desktop x, y, phone x, y]. They alternate left/right so any count up to
+// six stays balanced, and keep clear of the headline, the lead column and the "drag to turn" label above the disc
+const SPOTS: [number, number, number, number][] = [
+  [-4, 20, 18.9, 0],
+  [92, -10, 81.1, 0],
+  [-8, 40, 6.2, 21],
+  [68, -30, 93.8, 21],
+  [0, 58, 14, 43.5],
+  [32, -30, 86, 43.5],
 ];
 
 /**
@@ -37,12 +43,12 @@ export function Hero({ t, chips, meta, now, sections, details }: Props) {
       <HeroWater />
       <div className="relative mx-auto flex min-h-svh max-w-[1440px] flex-col px-5 pb-0 pt-24 lg:block lg:h-svh lg:min-h-[760px] lg:p-0">
         {/* headline */}
-        <h1 className="max-w-[311px] font-display text-[38px] font-semibold leading-[1.04] tracking-[-0.03em] text-balance [font-variation-settings:'opsz'_14] lg:absolute lg:left-[5.5%] lg:top-[calc(84px+(100%-84px)*0.218)] lg:max-w-[min(330px,24vw)] lg:text-[clamp(44px,4.2vw,60px)] lg:leading-none">
+        <h1 className="whitespace-pre-line font-display text-[38px] font-semibold leading-[1.04] tracking-[-0.03em] text-balance [font-variation-settings:'opsz'_14] lg:absolute lg:left-[5.5%] lg:top-[calc(84px+(100%-84px)*0.218)] lg:max-w-[min(440px,32vw)] lg:text-[clamp(44px,4.2vw,60px)] lg:leading-none">
           {t.greeting}
         </h1>
 
         {/* lead, actions, meta */}
-        <div className="mt-7 lg:absolute lg:right-[5.5%] lg:top-[calc(84px+(100%-84px)*0.278)] lg:mt-0 lg:w-[min(330px,24vw)]">
+        <div className="mt-7 md:max-w-[440px] lg:absolute lg:right-[5.5%] lg:top-[calc(84px+(100%-84px)*0.278)] lg:mt-0 lg:w-[min(330px,24vw)] lg:max-w-none">
           <p className="text-[15px] leading-[1.55] text-[var(--hero-2)] lg:text-[17px] lg:leading-[1.5]">{t.role}</p>
           <Details fields={details} className="mt-6" />
           <div className="mt-6 grid grid-cols-2 gap-3 lg:mt-8 lg:flex">
@@ -65,20 +71,24 @@ export function Hero({ t, chips, meta, now, sections, details }: Props) {
         {/* avatar stage: the water scene centres the disc on this box */}
         <div
           data-water-anchor
-          className="relative mx-auto mt-20 aspect-square w-[min(400px,calc(100%+10px))] lg:absolute lg:bottom-0 lg:left-1/2 lg:mt-0 lg:h-[min(calc((100%-84px)*0.755),47vw)] lg:w-auto lg:-translate-x-1/2"
+          className="relative mx-auto mt-20 aspect-square w-[min(400px,calc(100%+10px))] md:mt-24 md:w-[520px] lg:absolute lg:bottom-0 lg:left-1/2 lg:mt-0 lg:h-[min(calc((100%-84px)*0.755),47vw)] lg:w-auto lg:-translate-x-1/2"
         >
           <div className="absolute inset-0">
             <Turntable alt={t.avatarAlt} t={t} />
-            {chips.slice(0, SPOTS.length).map((c, i) => (
-              <span
-                key={c.label}
-                aria-hidden
-                className={`group pointer-events-auto absolute z-20 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card py-1.5 pl-2.5 pr-3 font-geist-mono text-[11px] text-[var(--hero-2)] shadow-[0_8px_24px_rgb(0_0_0/var(--hero-shadow))] transition-transform duration-150 ease-out hover-fine:-translate-y-0.5 lg:gap-2 lg:py-2 lg:pl-3 lg:pr-3.5 lg:text-[13px] ${SPOTS[i]}`}
-              >
-                <span className="size-[5px] rounded-full bg-[var(--kin)] transition-colors duration-150 group-hover:bg-[var(--chart-1)] lg:size-1.5" />
-                {c.label}
-              </span>
-            ))}
+            {chips.slice(0, SPOTS.length).map((c, i) => {
+              const [x, y, mx, my] = SPOTS[i];
+              const pos = { "--x": `${x}%`, "--y": `${y}%`, "--mx": `${mx}%`, "--my": `${my}%` } as React.CSSProperties;
+              return (
+                <span
+                  key={c.id}
+                  aria-hidden
+                  style={pos}
+                  className="pointer-events-auto absolute left-[var(--mx)] top-[var(--my)] z-20 -ml-3 -mt-3 lg:left-[var(--x)] lg:top-[var(--y)] text-[var(--hero-2)] transition-transform duration-150 ease-out hover-fine:-translate-y-0.5 lg:-ml-3.5 lg:-mt-3.5"
+                >
+                  <IconGlyph icon={c.icon} className="block size-6 lg:size-7" />
+                </span>
+              );
+            })}
             <Image
               src="/avatar3d/shiba3d.webp"
               alt={t.shibaAlt}

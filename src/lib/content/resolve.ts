@@ -57,7 +57,7 @@ export const resolveSteps = (c: SiteContent, locale: Locale) =>
 export const resolveChips = (c: SiteContent) =>
   c.hero.tools.flatMap((t) => {
     const icon = iconFor(t.icon);
-    return icon ? [{ label: t.label, icon }] : [];
+    return icon ? [{ id: t.id, icon }] : [];
   });
 
 export const resolveSocials = (c: SiteContent) =>

@@ -46,7 +46,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     description: pick(p.description, locale),
     year: p.year,
     kind: t.projects[p.kind],
-    personal: p.kind === "personal",
     stack: p.stack,
     href: `/${locale}/projects/${p.slug}`,
     cover: p.cover ? { src: `/media/${p.cover.id}`, alt: pick(p.cover.alt, locale) || p.title } : null,

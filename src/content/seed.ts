@@ -18,7 +18,7 @@ export const seed: SiteContent = {
     welcome: L((d) => d.loader.welcome),
     greeting: L((d) => d.hero.greeting),
     role: L((d) => d.hero.role),
-    tools: HERO_TOOLS.map(([label, icon], i) => ({ id: sid("tool", i), label, icon })),
+    tools: HERO_TOOLS.map(([, icon], i) => ({ id: sid("tool", i), icon })),
     ...HERO_EXTRAS(),
     custom: [],
   },

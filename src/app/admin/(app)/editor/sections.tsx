@@ -14,20 +14,17 @@ export function HeroEditor({ c, edit }: P) {
   return (
     <div className="space-y-8">
       <LText label="Welcome screen" value={h.welcome} onChange={(v) => edit((d) => void (d.hero.welcome = v))} max={120} />
-      <LText label="Greeting" value={h.greeting} onChange={(v) => edit((d) => void (d.hero.greeting = v))} max={80} />
+      <LText label="Greeting (Enter starts a new line)" value={h.greeting} onChange={(v) => edit((d) => void (d.hero.greeting = v))} max={80} multiline />
       <LText label="Role" value={h.role} onChange={(v) => edit((d) => void (d.hero.role = v))} max={300} multiline />
       <ItemList
         title="Tool chips around the avatar"
         items={h.tools}
-        max={12}
+        max={6}
         onChange={(v) => edit((d) => void (d.hero.tools = v))}
-        create={() => ({ id: newId("tool"), label: "", icon: "github" })}
-        name={(t) => t.label}
+        create={() => ({ id: newId("tool"), icon: "github" })}
+        name={(t) => t.icon}
         render={(t, set) => (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Text label="Label" value={t.label} onChange={(label) => set({ ...t, label })} max={40} />
-            <IconField value={t.icon} onChange={(icon) => icon && set({ ...t, icon })} />
-          </div>
+          <IconField value={t.icon} onChange={(icon) => icon && set({ ...t, icon })} />
         )}
       />
       <ItemList

@@ -165,6 +165,16 @@ describe("hero.session (retired)", () => {
   });
 });
 
+describe("hero.tools label (retired)", () => {
+  it("chips saved with a label still parse and publish, and the label is dropped", () => {
+    const tools = [{ id: "tool01", label: "GitHub", icon: "github" }];
+    const c = { ...clone(), hero: { ...clone().hero, tools } };
+    const r = publishableContent.safeParse(c);
+    expect(r.success).toBe(true);
+    expect(JSON.parse(JSON.stringify(r.success && r.data.hero.tools))).toEqual([{ id: "tool01", icon: "github" }]);
+  });
+});
+
 describe("hero.eyebrow (retired)", () => {
   it("content saved with an eyebrow still parses and publishes, and the eyebrow is dropped", () => {
     const c = { ...clone(), hero: { ...clone().hero, eyebrow: { en: "Old label", ja: "" } } };

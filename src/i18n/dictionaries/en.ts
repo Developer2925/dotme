@@ -125,7 +125,7 @@ const en = {
   pet: {
     home: "Hi! I'll tag along as you scroll.",
     about: "A quick intro: bilingual, based in Nagoya.",
-    projects: "Hover a title to preview it. Older personal work sits at the bottom.",
+    projects: "Hover a title to preview it.",
     skills: "Red pips mean expert. Tap or hover a square in the grid to see that day.",
     experience: "The red dot marks where I work now.",
     education: "Newest first. The red line is the latest one.",

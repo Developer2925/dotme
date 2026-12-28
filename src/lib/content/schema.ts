@@ -99,7 +99,8 @@ export const draftContent = z.strictObject({
     eyebrow: z.unknown().transform(() => undefined).optional(),
     greeting: localized(80),
     role: localized(300),
-    tools: z.array(z.strictObject({ id, label: text(40).min(1), icon: iconKey })).max(12),
+    // chips are icon-only now; a stored label is still read, then dropped
+    tools: z.array(z.strictObject({ id, label: z.unknown().transform(() => undefined).optional(), icon: iconKey })).max(12),
     /** Short lines under the actions (place, languages, availability). */
     meta: z.array(localized(60)).max(4).default(() => HERO_EXTRAS().meta),
     /** "now building" link to a project page; an empty slug hides it. */
